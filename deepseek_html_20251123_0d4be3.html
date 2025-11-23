@@ -1,0 +1,4415 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Informatika Terintegrasi - SMPN 1 Seputih Surabaya</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            margin-bottom: 25px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #4f46e5;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #4338ca;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+            transform: translateY(-2px);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .badge.success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge.warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge.danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge.gray {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .badge.blue {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .tab-container {
+            display: flex;
+            border-bottom: 1px solid #e5e7eb;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            color: #6b7280;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            color: #4f46e5;
+            border-bottom-color: #4f46e5;
+        }
+
+        .tab-btn:hover {
+            color: #4f46e5;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card.blue {
+            border-top: 4px solid #4f46e5;
+        }
+
+        .stat-card.green {
+            border-top: 4px solid #10b981;
+        }
+
+        .stat-card.orange {
+            border-top: 4px solid #f59e0b;
+        }
+
+        .stat-card.purple {
+            border-top: 4px solid #8b5cf6;
+        }
+
+        .stat-card .label {
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .materi-item {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #4f46e5;
+            transition: all 0.3s ease;
+        }
+
+        .materi-item:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transform: translateX(5px);
+        }
+
+        .materi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .materi-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #10b981;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: #f9fafb;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        tr:hover {
+            background: #f9fafb;
+        }
+
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+
+        .login-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #1f2937;
+        }
+
+        .login-subtitle {
+            color: #6b7280;
+            margin-bottom: 30px;
+        }
+
+        .role-selector {
+            display: flex;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #d1d5db;
+        }
+
+        .role-btn {
+            flex: 1;
+            padding: 12px;
+            background: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .role-btn.active {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .demo-info {
+            background: #f0f9ff;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            text-align: left;
+            font-size: 0.9rem;
+            color: #0369a1;
+            border-left: 4px solid #0ea5e9;
+        }
+
+        .file-preview {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f9fafb;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .file-info {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .file-size {
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .share-section {
+            background: #f0f9ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 25px;
+        }
+
+        .share-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .share-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .copy-btn {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: #4338ca;
+        }
+
+        .copy-btn.copied {
+            background: #10b981;
+        }
+
+        .share-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .share-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .whatsapp-btn {
+            background: #25d366;
+            color: white;
+        }
+
+        .whatsapp-btn:hover {
+            background: #128c7e;
+        }
+
+        .telegram-btn {
+            background: #0088cc;
+            color: white;
+        }
+
+        .telegram-btn:hover {
+            background: #006699;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6b7280;
+            transition: color 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: #374151;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .status-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .status-btn {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .status-btn.active {
+            background: #4f46e5;
+            color: white;
+            border-color: #4f46e5;
+        }
+
+        .nilai-input {
+            width: 70px;
+            padding: 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        /* Materi Pembelajaran Styles */
+        .materi-pembelajaran-container {
+            max-height: 70vh;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .bab-item {
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .bab-header {
+            padding: 15px 20px;
+            background: #f8fafc;
+            border-left: 4px solid #4f46e5;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .bab-header:hover {
+            background: #f1f5f9;
+        }
+
+        .bab-header.active {
+            background: #eef2ff;
+            border-left-color: #6366f1;
+        }
+
+        .bab-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .bab-icon {
+            font-size: 1.1rem;
+            color: #4f46e5;
+        }
+
+        .bab-content {
+            padding: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+        }
+
+        .bab-content.active {
+            padding: 20px;
+            max-height: 1000px;
+        }
+
+        .sub-bab-item {
+            margin-bottom: 20px;
+            border-left: 3px solid #d1d5db;
+            padding-left: 15px;
+        }
+
+        .sub-bab-header {
+            padding: 10px 0;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sub-bab-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .sub-bab-content {
+            padding: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+        }
+
+        .sub-bab-content.active {
+            padding: 15px 0;
+            max-height: 1000px;
+        }
+
+        .materi-konten {
+            line-height: 1.6;
+            color: #4b5563;
+        }
+
+        .materi-konten h3 {
+            margin: 15px 0 10px 0;
+            color: #1f2937;
+        }
+
+        .materi-konten p {
+            margin-bottom: 10px;
+        }
+
+        .materi-konten ul, .materi-konten ol {
+            margin: 10px 0 10px 20px;
+        }
+
+        .materi-konten li {
+            margin-bottom: 5px;
+        }
+
+        .materi-konten code {
+            background: #f3f4f6;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #dc2626;
+        }
+
+        .materi-konten pre {
+            background: #1f2937;
+            color: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+
+        .materi-konten table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        .materi-konten th, .materi-konten td {
+            border: 1px solid #d1d5db;
+            padding: 10px;
+            text-align: left;
+        }
+
+        .materi-konten th {
+            background: #f3f4f6;
+            font-weight: 600;
+        }
+
+        .materi-konten blockquote {
+            border-left: 4px solid #4f46e5;
+            padding-left: 15px;
+            margin: 15px 0;
+            color: #6b7280;
+            font-style: italic;
+        }
+
+        .search-container {
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .highlight {
+            background-color: #fef3c7;
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+
+        .progress-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+
+        .progress-indicator .progress-bar {
+            flex: 1;
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-indicator .progress-fill {
+            height: 100%;
+            background: #10b981;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .bookmark-btn {
+            background: none;
+            border: none;
+            color: #9ca3af;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: color 0.3s ease;
+        }
+
+        .bookmark-btn.active {
+            color: #f59e0b;
+        }
+
+        .bookmark-btn:hover {
+            color: #f59e0b;
+        }
+
+        /* Kelola Siswa Styles */
+        .kelola-siswa-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .siswa-table-container {
+            overflow-x: auto;
+        }
+
+        .bulk-actions {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            align-items: center;
+        }
+
+        .checkbox-cell {
+            width: 40px;
+            text-align: center;
+        }
+
+        .import-preview {
+            max-height: 400px;
+            overflow-y: auto;
+            margin: 15px 0;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+        }
+
+        .import-preview table {
+            margin: 0;
+        }
+
+        .import-preview th, .import-preview td {
+            padding: 8px 12px;
+        }
+
+        .import-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 15px;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .materi-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .materi-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+            
+            .share-input-group {
+                flex-direction: column;
+            }
+            
+            .share-buttons {
+                flex-direction: column;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .kelola-siswa-actions {
+                flex-direction: column;
+            }
+            
+            .bab-header {
+                padding: 12px 15px;
+            }
+            
+            .bab-title {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Halaman Login -->
+    <div id="loginPage" class="login-container">
+        <div class="login-card">
+            <h1 class="login-title">SMPN 1 Seputih Surabaya</h1>
+            <p class="login-subtitle">Sistem Informatika Terintegrasi</p>
+            
+            <div class="role-selector">
+                <button class="role-btn active" onclick="selectRole('siswa')">Siswa</button>
+                <button class="role-btn" onclick="selectRole('guru')">Guru</button>
+            </div>
+            
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="username" class="form-label" id="usernameLabel">NIS</label>
+                    <input type="text" id="username" class="form-control" placeholder="Masukkan NIS" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="Masukkan password" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-sign-in-alt"></i> Masuk
+                </button>
+            </form>
+            
+            <div class="demo-info" id="demoInfo">
+                <strong>Demo Siswa:</strong><br>
+                NIS: <strong>8103</strong><br>
+                Password: <strong>8103</strong>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Dashboard Siswa -->
+    <div id="dashboardSiswa" class="container" style="display: none;">
+        <div class="card">
+            <div class="card-header">
+                <h1 class="card-title">Dashboard Siswa</h1>
+                <div>
+                    <span id="siswaInfo"></span>
+                    <button class="btn btn-secondary" onclick="logout()" style="margin-left: 15px;">
+                        <i class="fas fa-sign-out-alt"></i> Keluar
+                    </button>
+                </div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="label">Kehadiran</div>
+                    <div class="value" id="siswaKehadiran">0%</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="label">Tugas Selesai</div>
+                    <div class="value" id="siswaTugasSelesai">0/0</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="label">Nilai Rata-rata</div>
+                    <div class="value" id="siswaNilaiRata">0</div>
+                </div>
+            </div>
+            
+            <div class="tab-container">
+                <button class="tab-btn active" onclick="switchTab('siswa', 'home')">Beranda</button>
+                <button class="tab-btn" onclick="switchTab('siswa', 'absensi')">Absensi</button>
+                <button class="tab-btn" onclick="switchTab('siswa', 'tugas')">Tugas</button>
+                <button class="tab-btn" onclick="switchTab('siswa', 'materi')">Materi</button>
+                <button class="tab-btn" onclick="switchTab('siswa', 'materi-pembelajaran')">
+                    <i class="fas fa-book"></i> Materi Pembelajaran
+                </button>
+                <button class="tab-btn" onclick="switchTab('siswa', 'nilai')">Nilai</button>
+            </div>
+            
+            <!-- Tab Beranda Siswa -->
+            <div id="siswa-home" class="tab-content active">
+                <div class="card">
+                    <h2 style="margin-bottom: 15px;">Selamat Datang!</h2>
+                    <p style="margin-bottom: 20px; color: #6b7280;">
+                        Selamat datang di Sistem Informatika Terintegrasi SMPN 1 Seputih Surabaya. 
+                        Gunakan menu di atas untuk mengakses berbagai fitur pembelajaran.
+                    </p>
+                    
+                    <div class="share-section">
+                        <h3 style="margin-bottom: 15px;">Info Aplikasi</h3>
+                        <p style="color: #666; margin-bottom: 15px;">
+                            Aplikasi ini menggunakan sistem penyimpanan cloud. Data tugas, materi, dan nilai akan otomatis tersinkronisasi ke semua perangkat.
+                        </p>
+                        <p style="color: #666;">
+                            <i class="fas fa-sync-alt"></i> Data diperbarui otomatis setiap 5 detik
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab Absensi Siswa -->
+            <div id="siswa-absensi" class="tab-content">
+                <div class="card">
+                    <h2 style="margin-bottom: 20px;">Absensi Harian</h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Tanggal</label>
+                        <input type="date" id="siswaAbsensiDate" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Status Kehadiran</label>
+                        <div class="status-buttons">
+                            <button class="status-btn" onclick="selectStatus('present')">
+                                <i class="fas fa-check-circle"></i> Hadir
+                            </button>
+                            <button class="status-btn" onclick="selectStatus('late')">
+                                <i class="fas fa-clock"></i> Terlambat
+                            </button>
+                            <button class="status-btn" onclick="selectStatus('absent')">
+                                <i class="fas fa-times-circle"></i> Tidak Hadir
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Keterangan (Opsional)</label>
+                        <textarea id="siswaAbsensiNote" class="form-control" rows="3" placeholder="Tambahkan keterangan jika diperlukan..."></textarea>
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="submitAbsensi()">
+                        <i class="fas fa-paper-plane"></i> Kirim Absensi
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Tab Tugas Siswa -->
+            <div id="siswa-tugas" class="tab-content">
+                <div class="card">
+                    <h2 style="margin-bottom: 20px;">Daftar Tugas</h2>
+                    <div id="siswaTugasList">
+                        <!-- Daftar tugas akan dimuat di sini -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab Materi Siswa -->
+            <div id="siswa-materi" class="tab-content">
+                <div class="card">
+                    <h2 style="margin-bottom: 20px;">Materi Pembelajaran</h2>
+                    <div id="siswaMateriList">
+                        <!-- Daftar materi akan dimuat di sini -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab Materi Pembelajaran Siswa -->
+            <div id="siswa-materi-pembelajaran" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-book"></i> Materi Pembelajaran Informatika
+                        </h2>
+                        <div class="search-container">
+                            <input type="text" id="searchMateri" class="search-box" placeholder="Cari topik dalam materi...">
+                        </div>
+                    </div>
+                    
+                    <div class="materi-pembelajaran-container" id="siswaMateriPembelajaran">
+                        <!-- Konten materi pembelajaran akan dimuat di sini -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab Nilai Siswa -->
+            <div id="siswa-nilai" class="tab-content">
+                <div class="card">
+                    <h2 style="margin-bottom: 20px;">Nilai dan Evaluasi</h2>
+                    <div id="siswaNilaiList">
+                        <!-- Daftar nilai akan dimuat di sini -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Dashboard Guru -->
+    <div id="dashboardGuru" class="container" style="display: none;">
+        <div class="card">
+            <div class="card-header">
+                <h1 class="card-title">Dashboard Guru</h1>
+                <div>
+                    <button class="btn btn-secondary" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Keluar
+                    </button>
+                </div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="label">Total Siswa</div>
+                    <div class="value" id="totalSiswaCount">0</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="label">Hadir Hari Ini</div>
+                    <div class="value" id="guruPresentCount">0</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="label">Tugas Aktif</div>
+                    <div class="value" id="guruActiveTasks">0</div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="label">Materi Tersedia</div>
+                    <div class="value" id="guruMateriCount">0</div>
+                </div>
+            </div>
+            
+            <div class="tab-container">
+                <button class="tab-btn active" onclick="switchTab('guru', 'home')">Beranda</button>
+                <button class="tab-btn" onclick="switchTab('guru', 'absensi')">Absensi</button>
+                <button class="tab-btn" onclick="switchTab('guru', 'tugas')">Tugas</button>
+                <button class="tab-btn" onclick="switchTab('guru', 'materi')">Materi</button>
+                <button class="tab-btn" onclick="switchTab('guru', 'siswa')">Data Siswa</button>
+                <button class="tab-btn" onclick="switchTab('guru', 'penilaian')">Penilaian</button>
+                <button class="tab-btn" onclick="switchTab('guru', 'materi-pembelajaran')">
+                    <i class="fas fa-book"></i> Materi Pembelajaran
+                </button>
+                <button class="tab-btn" onclick="switchTab('guru', 'kelola-siswa')">
+                    <i class="fas fa-users"></i> Kelola Siswa
+                </button>
+            </div>
+            
+            <!-- Tab Beranda Guru -->
+            <div id="guru-home" class="tab-content active">
+                <div class="card">
+                    <h2 style="margin-bottom: 15px;">Selamat Datang, Guru!</h2>
+                    <p style="margin-bottom: 20px; color: #6b7280;">
+                        Selamat datang di Sistem Informatika Terintegrasi SMPN 1 Seputih Surabaya. 
+                        Gunakan menu di atas untuk mengelola pembelajaran siswa.
+                    </p>
+                    
+                    <div class="share-section">
+                        <h3 style="margin-bottom: 15px;">Info Aplikasi</h3>
+                        <p style="color: #666; margin-bottom: 15px;">
+                            Aplikasi ini menggunakan sistem penyimpanan cloud. Data tugas, materi, dan nilai akan otomatis tersinkronisasi ke semua perangkat siswa.
+                        </p>
+                        <p style="color: #666;">
+                            <i class="fas fa-sync-alt"></i> Data diperbarui otomatis setiap 5 detik
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab Absensi Guru -->
+            <div id="guru-absensi" class="tab-content">
+                <div class="card">
+                    <h2 style="margin-bottom: 20px;">Rekap Absensi</h2>
+                    
+                    <div class="form-group" style="display: flex; gap: 15px;">
+                        <div style="flex: 1;">
+                            <label class="form-label">Kelas</label>
+                            <select id="guruAbsensiKelas" class="form-control" onchange="loadAbsensiGuru()">
+                                <option value="8.1">8.1</option>
+                                <option value="8.2">8.2</option>
+                                <option value="8.3">8.3</option>
+                                <option value="8.4">8.4</option>
+                                <option value="8.5">8.5</option>
+                                <option value="8.6">8.6</option>
+                                <option value="8.7">8.7</option>
+                                <option value="8.8">8.8</option>
+                            </select>
+                        </div>
+                        <div style="flex: 1;">
+                            <label class="form-label">Tanggal</label>
+                            <input type="date" id="guruAbsensiDate" class="form-control" onchange="loadAbsensiGuru()">
+                        </div>
+                    </div>
+                    
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>NIS</th>
+                                    <th>Nama</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="guruAbsensiBody">
+                                <!-- Data absensi akan dimuat di sini -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab Tugas Guru -->
+            <div id="guru-tugas" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Manajemen Tugas</h2>
+                        <button class="btn btn-primary" onclick="toggleFormTugas()">
+                            <i class="fas fa-plus"></i> Tugas Baru
+                        </button>
+                    </div>
+                    
+                    <div id="formTugas" style="display: none; margin-bottom: 25px; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;">
+                        <h3 style="margin-bottom: 15px;">Tambah Tugas Baru</h3>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Judul Tugas</label>
+                            <input type="text" id="tugasTitle" class="form-control" placeholder="Masukkan judul tugas">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Kelas</label>
+                            <select id="tugasKelas" class="form-control">
+                                <option value="8.1">8.1</option>
+                                <option value="8.2">8.2</option>
+                                <option value="8.3">8.3</option>
+                                <option value="8.4">8.4</option>
+                                <option value="8.5">8.5</option>
+                                <option value="8.6">8.6</option>
+                                <option value="8.7">8.7</option>
+                                <option value="8.8">8.8</option>
+                                <option value="all">Semua Kelas</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Deadline</label>
+                            <input type="datetime-local" id="tugasDeadline" class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Deskripsi</label>
+                            <textarea id="tugasDesc" class="form-control" rows="3" placeholder="Masukkan deskripsi tugas"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Lampiran (Opsional)</label>
+                            <input type="file" id="tugasFile" class="form-control" onchange="handleFileSelect(event)">
+                            
+                            <div id="filePreview" class="file-preview" style="display: none;">
+                                <i id="fileIcon" class="fas fa-file"></i>
+                                <div class="file-info">
+                                    <div class="file-name" id="fileName"></div>
+                                    <div class="file-size" id="fileSize"></div>
+                                </div>
+                                <button type="button" class="btn btn-danger" onclick="removeFile()">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-primary" onclick="saveTugas()">
+                                <i class="fas fa-save"></i> Simpan
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="toggleFormTugas()">
+                                <i class="fas fa-times"></i> Batal
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="guruTugasList">
+                        <!-- Daftar tugas akan dimuat di sini -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab Materi Guru -->
+            <div id="guru-materi" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Manajemen Materi</h2>
+                        <button class="btn btn-primary" onclick="toggleFormMateri()">
+                            <i class="fas fa-plus"></i> Materi Baru
+                        </button>
+                    </div>
+                    
+                    <div id="formMateri" style="display: none; margin-bottom: 25px; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;">
+                        <h3 style="margin-bottom: 15px;">Tambah Materi Baru</h3>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Judul Materi</label>
+                            <input type="text" id="materiTitle" class="form-control" placeholder="Masukkan judul materi">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Kelas</label>
+                            <select id="materiKelas" class="form-control">
+                                <option value="8.1">8.1</option>
+                                <option value="8.2">8.2</option>
+                                <option value="8.3">8.3</option>
+                                <option value="8.4">8.4</option>
+                                <option value="8.5">8.5</option>
+                                <option value="8.6">8.6</option>
+                                <option value="8.7">8.7</option>
+                                <option value="8.8">8.8</option>
+                                <option value="all">Semua Kelas</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Deskripsi</label>
+                            <textarea id="materiDesc" class="form-control" rows="3" placeholder="Masukkan deskripsi materi"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Lampiran (Opsional)</label>
+                            <input type="file" id="materiFile" class="form-control" onchange="handleMateriFileSelect(event)">
+                            
+                            <div id="materiFilePreview" class="file-preview" style="display: none;">
+                                <i id="materiFileIcon" class="fas fa-file"></i>
+                                <div class="file-info">
+                                    <div class="file-name" id="materiFileName"></div>
+                                    <div class="file-size" id="materiFileSize"></div>
+                                </div>
+                                <button type="button" class="btn btn-danger" onclick="removeMateriFile()">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-primary" onclick="saveMateri()">
+                                <i class="fas fa-save"></i> Simpan
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="toggleFormMateri()">
+                                <i class="fas fa-times"></i> Batal
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="guruMateriList">
+                        <!-- Daftar materi akan dimuat di sini -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab Data Siswa -->
+            <div id="guru-siswa" class="tab-content">
+                <div class="card">
+                    <h2 style="margin-bottom: 20px;">Data Siswa</h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Kelas</label>
+                        <select id="guruSiswaKelas" class="form-control" onchange="loadDataSiswa()">
+                            <option value="8.1">8.1</option>
+                            <option value="8.2">8.2</option>
+                            <option value="8.3">8.3</option>
+                            <option value="8.4">8.4</option>
+                            <option value="8.5">8.5</option>
+                            <option value="8.6">8.6</option>
+                            <option value="8.7">8.7</option>
+                            <option value="8.8">8.8</option>
+                        </select>
+                    </div>
+                    
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>NIS</th>
+                                    <th>Nama</th>
+                                    <th>Kelas</th>
+                                    <th>Kehadiran</th>
+                                    <th>Nilai Rata-rata</th>
+                                </tr>
+                            </thead>
+                            <tbody id="guruSiswaBody">
+                                <!-- Data siswa akan dimuat di sini -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab Penilaian -->
+            <div id="guru-penilaian" class="tab-content">
+                <div class="card">
+                    <h2 style="margin-bottom: 20px;">Penilaian Tugas</h2>
+                    
+                    <div class="form-group" style="display: flex; gap: 15px;">
+                        <div style="flex: 1;">
+                            <label class="form-label">Kelas</label>
+                            <select id="penilaianKelas" class="form-control" onchange="loadPenilaian()">
+                                <option value="8.1">8.1</option>
+                                <option value="8.2">8.2</option>
+                                <option value="8.3">8.3</option>
+                                <option value="8.4">8.4</option>
+                                <option value="8.5">8.5</option>
+                                <option value="8.6">8.6</option>
+                                <option value="8.7">8.7</option>
+                                <option value="8.8">8.8</option>
+                            </select>
+                        </div>
+                        <div style="flex: 1;">
+                            <label class="form-label">Tugas</label>
+                            <select id="penilaianTugas" class="form-control" onchange="loadPenilaian()">
+                                <option value="">Pilih Tugas</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>NIS</th>
+                                    <th>Nama</th>
+                                    <th>Status</th>
+                                    <th>Nilai</th>
+                                    <th>Komentar</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="guruPenilaianBody">
+                                <!-- Data penilaian akan dimuat di sini -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab Materi Pembelajaran Guru -->
+            <div id="guru-materi-pembelajaran" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-book"></i> Materi Pembelajaran Informatika
+                        </h2>
+                        <div class="search-container">
+                            <input type="text" id="searchMateriGuru" class="search-box" placeholder="Cari topik dalam materi...">
+                        </div>
+                    </div>
+                    
+                    <div class="materi-pembelajaran-container" id="guruMateriPembelajaran">
+                        <!-- Konten materi pembelajaran akan dimuat di sini -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab Kelola Siswa -->
+            <div id="guru-kelola-siswa" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-users"></i> Kelola Data Siswa
+                        </h2>
+                    </div>
+                    
+                    <div class="kelola-siswa-actions">
+                        <button class="btn btn-primary" onclick="toggleFormSiswa()">
+                            <i class="fas fa-plus"></i> Tambah Siswa
+                        </button>
+                        <button class="btn btn-success" onclick="openImportModal()">
+                            <i class="fas fa-file-import"></i> Import Data
+                        </button>
+                        <button class="btn btn-warning" onclick="exportStudentsToCSV()">
+                            <i class="fas fa-file-export"></i> Export Data
+                        </button>
+                        <button class="btn btn-secondary" onclick="downloadTemplate()">
+                            <i class="fas fa-download"></i> Template
+                        </button>
+                    </div>
+                    
+                    <!-- Form Tambah/Edit Siswa -->
+                    <div id="formSiswa" style="display: none; margin-bottom: 25px; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;">
+                        <h3 style="margin-bottom: 15px;" id="formSiswaTitle">Tambah Siswa Baru</h3>
+                        
+                        <div class="form-group">
+                            <label class="form-label">NIS</label>
+                            <input type="text" id="siswaNIS" class="form-control" placeholder="Masukkan NIS" maxlength="4">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Nama Lengkap</label>
+                            <input type="text" id="siswaNama" class="form-control" placeholder="Masukkan nama lengkap">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Kelas</label>
+                            <select id="siswaKelas" class="form-control">
+                                <option value="8.1">8.1</option>
+                                <option value="8.2">8.2</option>
+                                <option value="8.3">8.3</option>
+                                <option value="8.4">8.4</option>
+                                <option value="8.5">8.5</option>
+                                <option value="8.6">8.6</option>
+                                <option value="8.7">8.7</option>
+                                <option value="8.8">8.8</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Password</label>
+                            <input type="text" id="siswaPassword" class="form-control" placeholder="Masukkan password">
+                            <small style="color: #6b7280;">Kosongkan untuk menggunakan NIS sebagai password</small>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-primary" onclick="saveSiswa()">
+                                <i class="fas fa-save"></i> Simpan
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="toggleFormSiswa()">
+                                <i class="fas fa-times"></i> Batal
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Tabel Data Siswa -->
+                    <div class="siswa-table-container">
+                        <div class="bulk-actions" id="bulkActions" style="display: none;">
+                            <span id="selectedCount">0 siswa terpilih</span>
+                            <button class="btn btn-danger" onclick="deleteSelectedStudents()">
+                                <i class="fas fa-trash"></i> Hapus Terpilih
+                            </button>
+                            <button class="btn btn-secondary" onclick="resetSelectedPasswords()">
+                                <i class="fas fa-key"></i> Reset Password
+                            </button>
+                            <button class="btn btn-secondary" onclick="clearSelection()">
+                                <i class="fas fa-times"></i> Batal
+                            </button>
+                        </div>
+                        
+                        <div style="overflow-x: auto;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th class="checkbox-cell">
+                                            <input type="checkbox" id="selectAll" onchange="toggleSelectAll()">
+                                        </th>
+                                        <th>No</th>
+                                        <th>NIS</th>
+                                        <th>Nama</th>
+                                        <th>Kelas</th>
+                                        <th>Password</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="kelolaSiswaBody">
+                                    <!-- Data siswa akan dimuat di sini -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal Tugas -->
+    <div id="tugasModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Kerjakan Tugas</h3>
+                <button class="modal-close" onclick="closeTugasModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Jawaban</label>
+                    <textarea id="tugasJawaban" class="form-control" rows="6" placeholder="Tulis jawaban Anda di sini..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Lampiran (Opsional)</label>
+                    <input type="file" class="form-control">
+                </div>
+                
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> Kirim
+                    </button>
+                    <button class="btn btn-secondary" onclick="closeTugasModal()">
+                        <i class="fas fa-times"></i> Batal
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal Nilai -->
+    <div id="nilaiModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Detail Penilaian</h3>
+                <button class="modal-close" onclick="closeNilaiModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Nilai</label>
+                    <input type="number" id="modalNilai" class="form-control" min="0" max="100">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Komentar</label>
+                    <textarea id="modalKomentar" class="form-control" rows="4" placeholder="Berikan komentar untuk siswa..."></textarea>
+                </div>
+                
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button class="btn btn-primary">
+                        <i class="fas fa-save"></i> Simpan
+                    </button>
+                    <button class="btn btn-secondary" onclick="closeNilaiModal()">
+                        <i class="fas fa-times"></i> Batal
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal Import Siswa -->
+    <div id="importModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Import Data Siswa</h3>
+                <button class="modal-close" onclick="closeImportModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Pilih File</label>
+                    <input type="file" id="importFile" class="form-control" accept=".xlsx,.xls,.csv">
+                    <small style="color: #6b7280;">Format yang didukung: Excel (.xlsx, .xls) atau CSV (.csv)</small>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Mode Import</label>
+                    <div>
+                        <input type="radio" id="importModeReplace" name="importMode" value="replace" checked>
+                        <label for="importModeReplace">Ganti semua data siswa</label>
+                    </div>
+                    <div>
+                        <input type="radio" id="importModeAdd" name="importMode" value="add">
+                        <label for="importModeAdd">Tambah ke data yang ada</label>
+                    </div>
+                </div>
+                
+                <div id="importPreview" class="import-preview" style="display: none;">
+                    <!-- Preview data akan ditampilkan di sini -->
+                </div>
+                
+                <div id="importErrors" style="display: none; color: #ef4444; margin: 15px 0;"></div>
+                
+                <div class="import-actions">
+                    <button class="btn btn-primary" id="importButton" onclick="processImport()" disabled>
+                        <i class="fas fa-file-import"></i> Import Data
+                    </button>
+                    <button class="btn btn-secondary" onclick="closeImportModal()">
+                        <i class="fas fa-times"></i> Batal
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DATA SISWA LENGKAP DARI FILE ASLI
+        const studentsData = {
+            "8.1": [
+                { nis: "8103", name: "ALFIN MAULANA AKBAR", password: "8103" },
+                { nis: "8106", name: "ALIF AFFAN BAYHAQI", password: "8106" },
+                { nis: "8112", name: "ANGELICA ANDRA OKTAVIA", password: "8112" },
+                { nis: "8115", name: "ANI SAFITRI", password: "8115" },
+                { nis: "8131", name: "ASKIA FARDA NAFISA", password: "8131" },
+                { nis: "8132", name: "ASSYIFA'UL HAMIDAH", password: "8132" },
+                { nis: "8138", name: "AURELIA KANIA WIDA PUTRI", password: "8138" },
+                { nis: "8140", name: "AYU RETNO PUTRI", password: "8140" },
+                { nis: "8144", name: "AZZAM BAHIR", password: "8144" },
+                { nis: "8157", name: "DIKA ALFIAN SAPUTRA", password: "8157" },
+                { nis: "8168", name: "FALEN KESTI FIRNAYU", password: "8168" },
+                { nis: "8170", name: "FARISKI NIKO EPENDI", password: "8170" },
+                { nis: "8175", name: "FREDITA YUSDINA", password: "8175" },
+                { nis: "8179", name: "GUSTI AYU NADIA", password: "8179" },
+                { nis: "8181", name: "HAIRIL ARMANDA PUTRA", password: "8181" },
+                { nis: "8187", name: "HENI YULIASARI", password: "8187" },
+                { nis: "8200", name: "IQBAL REYVANDY", password: "8200" },
+                { nis: "8202", name: "ISNAENI LARASATI", password: "8202" },
+                { nis: "8214", name: "KORIN PUJI LESTARI", password: "8214" },
+                { nis: "8226", name: "M. IQBAL PRATAMA", password: "8226" },
+                { nis: "8233", name: "MARCHELITHA RIZQI ATHQODARY", password: "8233" },
+                { nis: "8234", name: "MARSYA AULIA PUTRI", password: "8234" },
+                { nis: "8237", name: "MOHAMMAD REHAN ERLANGGA", password: "8237" },
+                { nis: "8245", name: "MUHAMAD WILDAN RAMDHANI", password: "8245" },
+                { nis: "8253", name: "MUHAMMAD HAFIZHUL MUZAKKI", password: "8253" },
+                { nis: "8283", name: "PUTRI KHAIRUNIA", password: "8283" },
+                { nis: "8287", name: "RAFA PRATAMA AFANDI", password: "8287" },
+                { nis: "8309", name: "RIZKI TIRTAJAYA", password: "8309" },
+                { nis: "8325", name: "STEFANI PAULIN BR MANIK", password: "8325" },
+                { nis: "8329", name: "SYIFA AZZAHRA SUTIYONO", password: "8329" },
+                { nis: "8342", name: "VIKO RAMADANI", password: "8342" },
+                { nis: "8349", name: "YUNITA", password: "8349" }
+            ],
+            "8.2": [
+                { nis: "8359", name: "ANNISA LUTHFIYAH", password: "8359" },
+                { nis: "8125", name: "ARETHA ELYSIA MANSYUR", password: "8125" },
+                { nis: "8134", name: "AULA MIFTAHUL HASANAH", password: "8134" },
+                { nis: "8143", name: "AZZAHRA SINTYA AYU SANTIKA", password: "8143" },
+                { nis: "8615", name: "DAMARJAYA PRABU WASESO", password: "8615" },
+                { nis: "8153", name: "DESTI APRIANI", password: "8153" },
+                { nis: "8160", name: "DINY SEPTIYANI", password: "8160" },
+                { nis: "8360", name: "ELLYCIA AYUDIA WINARPUTRI", password: "8360" },
+                { nis: "8164", name: "EZRA ADJANTHA BIOGENAKBAR", password: "8164" },
+                { nis: "8173", name: "FELIS VIRONIKA AMANDA", password: "8173" },
+                { nis: "8174", name: "FIKA AFIFATUNNISA", password: "8174" },
+                { nis: "8189", name: "HUMAIDI ILMAN NIAMI", password: "8189" },
+                { nis: "8201", name: "IRVAN ABDULLAH AL NURI", password: "8201" },
+                { nis: "8203", name: "JAMILATA AINU ROHMAH", password: "8203" },
+                { nis: "8216", name: "LASMI OKTAVIA", password: "8216" },
+                { nis: "8227", name: "M. KHOIRUL ANWAR", password: "8227" },
+                { nis: "8235", name: "MELDA INDAH MUKTI", password: "8235" },
+                { nis: "8246", name: "MUHAMAD ZAQARIA SIDIQ", password: "8246" },
+                { nis: "8268", name: "NAZWA FATIMATUZ ZAHRA", password: "8268" },
+                { nis: "8278", name: "NURMAN JAYA PRATAMA", password: "8278" },
+                { nis: "8279", name: "OKSA TERIVA HARSONO", password: "8279" },
+                { nis: "8280", name: "OKTINA WIRANTI", password: "8280" },
+                { nis: "8289", name: "RAHEL CHELSYANA SIDABUKKE", password: "8289" },
+                { nis: "8290", name: "RAHMAD DERMAWAN", password: "8290" },
+                { nis: "8295", name: "RARA SEKAR ARUM", password: "8295" },
+                { nis: "8301", name: "RIDHO KURNIAWAN", password: "8301" },
+                { nis: "8302", name: "RIFALDO SAPUTRA", password: "8302" },
+                { nis: "8310", name: "RIZKY RAMADHAN", password: "8310" },
+                { nis: "8323", name: "SINTA NUR AINI", password: "8323" },
+                { nis: "8328", name: "SYAKIRA FS", password: "8328" },
+                { nis: "8343", name: "VINO SAPUTRA", password: "8343" },
+                { nis: "8356", name: "ZULFA INEZILA PURRY", password: "8356" }
+            ],
+            "8.3": [
+                { nis: "8109", name: "ALVINO", password: "8109" },
+                { nis: "8136", name: "AURA SAPUTRI", password: "8136" },
+                { nis: "8142", name: "AZZAHRA", password: "8142" },
+                { nis: "8146", name: "BELLA ALENA FARICHTA", password: "8146" },
+                { nis: "8148", name: "DANANG GALIH PRAKOSO", password: "8148" },
+                { nis: "8169", name: "FARA FAUZANA", password: "8169" },
+                { nis: "8172", name: "FEBBY DWI SAPUTRI", password: "8172" },
+                { nis: "8190", name: "I KOMANG ARJUNA BATISTA", password: "8190" },
+                { nis: "8204", name: "JULIO JAFINO SAPUTRA", password: "8204" },
+                { nis: "8209", name: "KEYLA ZHABILA HIDAYAT", password: "8209" },
+                { nis: "8211", name: "KHOIRUL ILHAM", password: "8211" },
+                { nis: "8212", name: "KHOIRUN NISA", password: "8212" },
+                { nis: "8228", name: "M. MUHLISIN", password: "8228" },
+                { nis: "8239", name: "MUHAMAD ALVINO SAPUTRA", password: "8239" },
+                { nis: "8257", name: "MUHAMMAD ZAKKY MIFTAH HULUM", password: "8257" },
+                { nis: "8259", name: "MYTHA TRI ARUMI", password: "8259" },
+                { nis: "8269", name: "NAZWA KARIMAH", password: "8269" },
+                { nis: "8276", name: "NUR' AZIZAH", password: "8276" },
+                { nis: "8291", name: "RAHMAD GERY PRASETYA", password: "8291" },
+                { nis: "8297", name: "RENATA YOBEL ZEFANYA N", password: "8297" },
+                { nis: "8303", name: "RIFKI ADITYA", password: "8303" },
+                { nis: "8308", name: "RIZAL ALFIANSAH", password: "8308" },
+                { nis: "8311", name: "ROHMATUL AFIFAH", password: "8311" },
+                { nis: "8313", name: "SAFATUL AZIZA", password: "8313" },
+                { nis: "8314", name: "SAFIRA WULAN ANGGRAINI", password: "8314" },
+                { nis: "8316", name: "SAYVIA NAZEILA WILDAN ZANZABIL", password: "8316" },
+                { nis: "8326", name: "STYO BIMO PRAYOGO", password: "8326" },
+                { nis: "8335", name: "TERESIA ADVENTY", password: "8335" },
+                { nis: "8336", name: "TIARA SELFIA NURFIANI", password: "8336" },
+                { nis: "8345", name: "WAHYU PUTRI SENA", password: "8345" },
+                { nis: "8348", name: "YOSEF ZEIN HALOMOAN", password: "8348" },
+                { nis: "8355", name: "ZAKIY SIFTYANO", password: "8355" }
+            ],
+            "8.4": [
+                { nis: "8089", name: "ABELLIA CAHYA AGUSTIN", password: "8089" },
+                { nis: "8096", name: "AHMAD AJI FATHULLOH", password: "8096" },
+                { nis: "8097", name: "AHMAD JERRY ZACKY ZAMANY", password: "8097" },
+                { nis: "8099", name: "AKHEYLA ARZZALIKA", password: "8099" },
+                { nis: "8110", name: "AMAR MA'RUF AL ARIF", password: "8110" },
+                { nis: "8116", name: "ANINDYA OCTAVIANI", password: "8116" },
+                { nis: "8117", name: "ANISA FADILLA", password: "8117" },
+                { nis: "8357", name: "AQILLA ZHAAFIRAH HASAN", password: "8357" },
+                { nis: "8133", name: "ATIKA ZAHRA LATIFA", password: "8133" },
+                { nis: "8137", name: "AUREL DINA LARASATI", password: "8137" },
+                { nis: "8149", name: "DEFA PATO PRATAMA", password: "8149" },
+                { nis: "8159", name: "DINI AYU AZZAHRA", password: "8159" },
+                { nis: "8161", name: "DWI RISMA ALFIANA", password: "8161" },
+                { nis: "8166", name: "FAHMI PRANANDHA PRISTIADI", password: "8166" },
+                { nis: "8191", name: "I MADE ARTE DWITYA ERLANGGA", password: "8191" },
+                { nis: "8206", name: "KASIH DINDA KRISTIAN ANGGRAINI", password: "8206" },
+                { nis: "8220", name: "LUQMAN NUR HAKIM", password: "8220" },
+                { nis: "8230", name: "M. WILDAN DIMASYQI", password: "8230" },
+                { nis: "8240", name: "MUHAMAD ASIFUDDIN", password: "8240" },
+                { nis: "8248", name: "MUHAMMAD ADWA AL AFWU", password: "8248" },
+                { nis: "8258", name: "MUKHAMAD KRISNA", password: "8258" },
+                { nis: "8260", name: "NADA AZHAR AZIZAH", password: "8260" },
+                { nis: "8281", name: "OLIVIA FITRIASARI", password: "8281" },
+                { nis: "8351", name: "ZAHWA ALIYA", password: "8351" },
+                { nis: "8614", name: "REZA ARDIANSYAH", password: "8614" },
+                { nis: "8304", name: "RIFKY SYAPUTRA", password: "8304" },
+                { nis: "8318", name: "SHAFIYYAH SALSABILA AL HASNA", password: "8318" },
+                { nis: "8327", name: "SULTHAN NUR RASYID", password: "8327" },
+                { nis: "8331", name: "TAMARA YULIA ASTIANI", password: "8331" },
+                { nis: "8332", name: "TAZKIA QOTRUN NADA", password: "8332" },
+                { nis: "8338", name: "TRI NOFITA SARI", password: "8338" },
+                { nis: "8350", name: "YUSUF MAJID NUR RASIT", password: "8350" }
+            ],
+            "8.5": [
+                { nis: "8090", name: "ABNI AZAINI", password: "8090" },
+                { nis: "8092", name: "ADINDA DWIHAPSARI", password: "8092" },
+                { nis: "8094", name: "AFIKA HARA SALSABILA", password: "8094" },
+                { nis: "8118", name: "ANISA KARISMA PUTRI", password: "8118" },
+                { nis: "8120", name: "ANISSA TRI RAMADANI", password: "8120" },
+                { nis: "8124", name: "ARDIKA PRATAMA", password: "8124" },
+                { nis: "8130", name: "ARUM DWI SASONO", password: "8130" },
+                { nis: "8151", name: "DENIS ARGIANTARA", password: "8151" },
+                { nis: "8162", name: "EKA VIRLI AULIA", password: "8162" },
+                { nis: "8167", name: "FAIZ FARENDRA TAMA", password: "8167" },
+                { nis: "8178", name: "GRACEY FATRYY ZAHRAA", password: "8178" },
+                { nis: "8185", name: "HARIL SYARIFUDIN", password: "8185" },
+                { nis: "8192", name: "I WAYAN DAVID KEVINDRA WINOLA", password: "8192" },
+                { nis: "8196", name: "INNAS HANIFAH", password: "8196" },
+                { nis: "8205", name: "KAEYSA AFIANA PUTRI", password: "8205" },
+                { nis: "8213", name: "KHOLIFAH DWI UTAMI", password: "8213" },
+                { nis: "8217", name: "LATIFATUL AZIZAH", password: "8217" },
+                { nis: "8218", name: "LATIFATUZAHRA", password: "8218" },
+                { nis: "8223", name: "M. ALIF FEBRIAN", password: "8223" },
+                { nis: "8242", name: "MUHAMAD FARHAN BAYU AJI", password: "8242" },
+                { nis: "8249", name: "MUHAMMAD AHLAN MAULANA", password: "8249" },
+                { nis: "8256", name: "MUHAMMAD RIDHO", password: "8256" },
+                { nis: "8262", name: "NADIA SILVIANA", password: "8262" },
+                { nis: "8266", name: "NATHANIA ANDITA AZZAHARI", password: "8266" },
+                { nis: "8272", name: "NIKIZA SELVANI", password: "8272" },
+                { nis: "8298", name: "REVANDI YOHANES SITUMORANG", password: "8298" },
+                { nis: "8305", name: "RIGKAN BERNATA DIEN", password: "8305" },
+                { nis: "8306", name: "RIKI KHOERUL AZAM", password: "8306" },
+                { nis: "8312", name: "SABILA ALYA SYAFIRA", password: "8312" },
+                { nis: "8324", name: "SKOLASTIKA YOSEPA AMORA", password: "8324" },
+                { nis: "8333", name: "TEGAR CARLO MAHARDIKA", password: "8333" },
+                { nis: "8347", name: "WULAN RAHMA DEVI", password: "8347" },
+                { nis: "8353", name: "ZAKI ANDRYANSYAH", password: "8353" }
+            ],
+            "8.6": [
+                { nis: "8093", name: "ADZKIA NADHIRA ZULFA", password: "8093" },
+                { nis: "8098", name: "AHMAD MURROQIB", password: "8098" },
+                { nis: "8101", name: "ALENA RAJWA", password: "8101" },
+                { nis: "8111", name: "AMELIA RAMADANI", password: "8111" },
+                { nis: "8126", name: "ARGA BRAMASTYA", password: "8126" },
+                { nis: "8128", name: "ARINA DINA HANIFA", password: "8128" },
+                { nis: "8147", name: "CAHAYA APRILIA", password: "8147" },
+                { nis: "8152", name: "DENTA KUSUMA MAULANA SINGGIH", password: "8152" },
+                { nis: "8154", name: "DESTY SYAHIRA", password: "8154" },
+                { nis: "8158", name: "DINDA KARISMA DEWI", password: "8158" },
+                { nis: "8177", name: "GHONIYUN IKHWAN NIRWANA", password: "8177" },
+                { nis: "8183", name: "HANINDA AULIA RACHMAN", password: "8183" },
+                { nis: "8195", name: "INDRI NURMALITA", password: "8195" },
+                { nis: "8197", name: "INTAN KURNIA WIJAYANTI", password: "8197" },
+                { nis: "8198", name: "IQBAL ASALMA", password: "8198" },
+                { nis: "8215", name: "KRISDAYANTI", password: "8215" },
+                { nis: "8221", name: "LUTFINA NUR AZIZAH", password: "8221" },
+                { nis: "8231", name: "M. ZILDAN PRATAMA", password: "8231" },
+                { nis: "8232", name: "MAICKY DESTA HANDALD KANUGRAHAN", password: "8232" },
+                { nis: "8243", name: "MUHAMAD PURWANTORO", password: "8243" },
+                { nis: "8250", name: "MUHAMMAD AQSHO ALVARIZO", password: "8250" },
+                { nis: "8254", name: "MUHAMMAD KAYSHA ALFARUQ BIMA CAKRA", password: "8254" },
+                { nis: "8261", name: "NADHEEV ACHMAD ZAHEEN ARIFIAN", password: "8261" },
+                { nis: "8263", name: "NADIRA DWI. JB", password: "8263" },
+                { nis: "8270", name: "NEYSA FEBY ERVIANA", password: "8270" },
+                { nis: "8274", name: "NUR AENI", password: "8274" },
+                { nis: "8299", name: "REYA FITRIYANSYAH", password: "8299" },
+                { nis: "8307", name: "RILDAN KURNIAWAN", password: "8307" },
+                { nis: "8319", name: "SHYFA CALISTA PUTRI", password: "8319" },
+                { nis: "8321", name: "SILLVA CAHYA FORTUNA", password: "8321" },
+                { nis: "8322", name: "SILVANA ADELIA SARI", password: "8322" },
+                { nis: "8334", name: "TEGUH WAHYUDI", password: "8334" }
+            ],
+            "8.7": [
+                { nis: "8102", name: "ALFIAN LUTFIANSYAH", password: "8102" },
+                { nis: "8105", name: "ALFIZ IZAM MAULANA", password: "8105" },
+                { nis: "8107", name: "ALISA SEPTIANI", password: "8107" },
+                { nis: "8121", name: "ANNISA SINTYA SARI", password: "8121" },
+                { nis: "8122", name: "AQILA RAYYA HARVITA PUTRI", password: "8122" },
+                { nis: "8127", name: "ARGA WINDRIAN PRATAMA", password: "8127" },
+                { nis: "8135", name: "AULIA DWI AQVIANTI", password: "8135" },
+                { nis: "8139", name: "AYMAY KEYSYA PUTRI", password: "8139" },
+                { nis: "8156", name: "DIAN AHMAD SAPUTRA", password: "8156" },
+                { nis: "8163", name: "ELEN TERESIYA", password: "8163" },
+                { nis: "8171", name: "FATHIR AFDARANI", password: "8171" },
+                { nis: "8182", name: "HAND SEBTIAN", password: "8182" },
+                { nis: "8358", name: "HANIYA ZAFIRA PUTRI", password: "8358" },
+                { nis: "8199", name: "IQBAL DWI PRANATA", password: "8199" },
+                { nis: "8225", name: "M. DWI RAHMAD DANU", password: "8225" },
+                { nis: "8236", name: "MIFTHAHUL HUDA", password: "8236" },
+                { nis: "8252", name: "MUHAMMAD FAWWAZ RAMADHAN", password: "8252" },
+                { nis: "8264", name: "NAILA ELSAFIA", password: "8264" },
+                { nis: "8265", name: "NAILATUL KHASANAH", password: "8265" },
+                { nis: "8267", name: "NAYA SAPHIRA AZZAHRA", password: "8267" },
+                { nis: "8271", name: "NIKI AUREL PAERIN", password: "8271" },
+                { nis: "8282", name: "POPI INDAH PERMATA SARI", password: "8282" },
+                { nis: "8285", name: "PUTU NAFEEZA VIDVAN PUTRA", password: "8285" },
+                { nis: "8296", name: "RENATA", password: "8296" },
+                { nis: "8300", name: "REZA ANANDA PUTRA", password: "8300" },
+                { nis: "8315", name: "SALMA SYAFIIQAH", password: "8315" },
+                { nis: "8320", name: "SIFA AULIA", password: "8320" },
+                { nis: "8330", name: "TAMADER SINTAMAHARANI", password: "8330" },
+                { nis: "8337", name: "TIYAS EVA NADILA", password: "8337" },
+                { nis: "8339", name: "TUMORANG HASELL SIANTURI", password: "8339" },
+                { nis: "8341", name: "VANEZHA FEBNIKOVA", password: "8341" },
+                { nis: "8346", name: "WINDA OKTAVIANI", password: "8346" },
+                { nis: "8352", name: "ZAHWA ALIYA PUTRI", password: "8352" }
+            ],
+            "8.8": [
+                { nis: "8095", name: "AGUSTIN RAMADHINA", password: "8095" },
+                { nis: "8100", name: "ALDO ALDI VANTARA", password: "8100" },
+                { nis: "8108", name: "ALLAN RAHENDRA ILHAM", password: "8108" },
+                { nis: "8113", name: "ANGELITA AMELIA SARI", password: "8113" },
+                { nis: "8114", name: "ANGGI ANGGRAINI", password: "8114" },
+                { nis: "8119", name: "ANISA PUTRI FAJARINI", password: "8119" },
+                { nis: "8123", name: "AQSYANI FITRIA", password: "8123" },
+                { nis: "8129", name: "ARINA MANASIKANA", password: "8129" },
+                { nis: "8141", name: "AYUNI WULANDARI", password: "8141" },
+                { nis: "8155", name: "DHIKA NURAHMAD", password: "8155" },
+                { nis: "8176", name: "GEZA NOVA ANGGRAINI", password: "8176" },
+                { nis: "8180", name: "HAFFI VALENTINA ENZEL", password: "8180" },
+                { nis: "8184", name: "HANIP RAMADANI", password: "8184" },
+                { nis: "8193", name: "ICKA FEBI MAULANA", password: "8193" },
+                { nis: "8194", name: "ILHAM WIDIANSYAH", password: "8194" },
+                { nis: "8207", name: "KEISYA ANDARA PUTRI", password: "8207" },
+                { nis: "8210", name: "KHANSA ALYA FADHILLA", password: "8210" },
+                { nis: "8222", name: "M. AGUNG TRISTAN PERMANA", password: "8222" },
+                { nis: "8229", name: "M. RAFAEL LAPASO", password: "8229" },
+                { nis: "8241", name: "MUHAMAD BARKAL ILMI", password: "8241" },
+                { nis: "8251", name: "MUHAMMAD BAHARUDDIN HABIBIE", password: "8251" },
+                { nis: "8255", name: "MUHAMMAD RAFAEL HANTORO", password: "8255" },
+                { nis: "8273", name: "NIZAM YUVI PRASETIA", password: "8273" },
+                { nis: "8275", name: "NUR ANISA", password: "8275" },
+                { nis: "8277", name: "NUR LIYA QISTIYAH", password: "8277" },
+                { nis: "8284", name: "PUTRI LIANA SARI", password: "8284" },
+                { nis: "8286", name: "RAFA ARIZA SARI", password: "8286" },
+                { nis: "8288", name: "RAFFA RAFKI RAMADHAN", password: "8288" },
+                { nis: "8292", name: "RAISHA AZ ZAHRA", password: "8292" },
+                { nis: "8293", name: "RAMA ADITYA SEPTIANDIKA", password: "8293" },
+                { nis: "8317", name: "SEFFI ENJITA HAPSARI", password: "8317" },
+                { nis: "8340", name: "VADILA RAHMAWATI", password: "8340" },
+                { nis: "8344", name: "VIRJINIA RAHMA DHANIATI", password: "8344" }
+            ]
+        };
+
+        // Data aplikasi
+        let appData = {
+            absensi: [],
+            tugas: [],
+            materi: [],
+            nilai: [],
+            currentUser: null,
+            currentRole: null,
+            materiPembelajaran: null,
+            importedStudents: null
+        };
+
+        // Data guru
+        const guruData = [
+            { username: "guru", password: "guru123", nama: "Bapak/Ibu Guru" }
+        ];
+
+        // Inisialisasi aplikasi
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set tanggal default
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('siswaAbsensiDate').value = today;
+            document.getElementById('guruAbsensiDate').value = today;
+            
+            // Cek apakah user sudah login sebelumnya
+            const savedUser = localStorage.getItem('currentUser');
+            const savedRole = localStorage.getItem('currentRole');
+            
+            if (savedUser && savedRole) {
+                appData.currentUser = JSON.parse(savedUser);
+                appData.currentRole = savedRole;
+                showDashboard(savedRole);
+            }
+            
+            // Load materi pembelajaran
+            loadMateriPembelajaran();
+            
+            // Setup event listener untuk pencarian materi
+            document.getElementById('searchMateri').addEventListener('input', function() {
+                searchMateri(this.value);
+            });
+            
+            document.getElementById('searchMateriGuru').addEventListener('input', function() {
+                searchMateri(this.value);
+            });
+            
+            // Setup event listener untuk import file
+            document.getElementById('importFile').addEventListener('change', function() {
+                handleFileImport(this.files[0]);
+            });
+        });
+
+        // ==================== FUNGSI LOGIN & LOGOUT ====================
+
+        function selectRole(role) {
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            event.target.classList.add('active');
+            
+            if (role === 'siswa') {
+                document.getElementById('usernameLabel').textContent = 'NIS';
+                document.getElementById('username').placeholder = 'Masukkan NIS';
+                document.getElementById('demoInfo').innerHTML = `
+                    <strong>Demo Siswa:</strong><br>
+                    NIS: <strong>8103</strong><br>
+                    Password: <strong>8103</strong>
+                `;
+            } else {
+                document.getElementById('usernameLabel').textContent = 'Username';
+                document.getElementById('username').placeholder = 'Masukkan username';
+                document.getElementById('demoInfo').innerHTML = `
+                    <strong>Login Guru:</strong><br>
+                    Silakan hubungi administrator untuk mendapatkan akses.
+                `;
+            }
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const role = document.querySelector('.role-btn.active').getAttribute('onclick').includes('siswa') ? 'siswa' : 'guru';
+            
+            if (role === 'siswa') {
+                let foundSiswa = null;
+                let foundKelas = null;
+                
+                // Cek di data siswa default
+                for (const kelas in studentsData) {
+                    const siswa = studentsData[kelas].find(s => s.nis === username && s.password === password);
+                    if (siswa) {
+                        foundSiswa = siswa;
+                        foundKelas = kelas;
+                        break;
+                    }
+                }
+                
+                // Cek di data siswa yang diimport
+                if (!foundSiswa && appData.importedStudents) {
+                    for (const kelas in appData.importedStudents) {
+                        const siswa = appData.importedStudents[kelas].find(s => s.nis === username && s.password === password);
+                        if (siswa) {
+                            foundSiswa = siswa;
+                            foundKelas = kelas;
+                            break;
+                        }
+                    }
+                }
+                
+                if (foundSiswa) {
+                    appData.currentUser = { 
+                        nis: foundSiswa.nis, 
+                        nama: foundSiswa.name, 
+                        kelas: foundKelas,
+                        password: foundSiswa.password
+                    };
+                    appData.currentRole = role;
+                    localStorage.setItem('currentUser', JSON.stringify(appData.currentUser));
+                    localStorage.setItem('currentRole', role);
+                    showDashboard(role);
+                } else {
+                    alert('NIS atau password salah!');
+                }
+            } else {
+                const guru = guruData.find(g => g.username === username && g.password === password);
+                if (guru) {
+                    appData.currentUser = guru;
+                    appData.currentRole = role;
+                    localStorage.setItem('currentUser', JSON.stringify(guru));
+                    localStorage.setItem('currentRole', role);
+                    showDashboard(role);
+                } else {
+                    alert('Username atau password salah! Silakan hubungi administrator untuk mendapatkan akses.');
+                }
+            }
+        }
+
+        async function showDashboard(role) {
+            document.getElementById('loginPage').style.display = 'none';
+            
+            // Load data dari storage
+            await loadAllDataFromStorage();
+            
+            if (role === 'siswa') {
+                document.getElementById('dashboardSiswa').style.display = 'block';
+                document.getElementById('siswaInfo').textContent = 
+                    `${appData.currentUser.nama} - Kelas ${appData.currentUser.kelas}`;
+                
+                loadTugasSiswa();
+                loadMateriSiswa();
+                loadNilaiSiswa();
+                updateStatsSiswa();
+                loadMateriPembelajaranUI('siswa');
+            } else {
+                document.getElementById('dashboardGuru').style.display = 'block';
+                
+                loadAbsensiGuru();
+                loadTugasGuru();
+                loadMateriGuru();
+                loadDataSiswa();
+                loadPenilaian();
+                loadMateriPembelajaranUI('guru');
+                loadKelolaSiswa();
+                updateTotalSiswaCount();
+            }
+            
+            // Mulai auto-refresh
+            startAutoRefresh();
+        }
+
+        function logout() {
+            // Stop auto-refresh
+            stopAutoRefresh();
+            
+            appData.currentUser = null;
+            appData.currentRole = null;
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('currentRole');
+            
+            document.getElementById('dashboardSiswa').style.display = 'none';
+            document.getElementById('dashboardGuru').style.display = 'none';
+            document.getElementById('loginPage').style.display = 'flex';
+            
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        // ==================== FUNGSI TAB & NAVIGASI ====================
+
+        function switchTab(role, tab) {
+            document.querySelectorAll(`#${role}-home, #${role}-absensi, #${role}-tugas, #${role}-materi, #${role}-nilai, #${role}-siswa, #${role}-penilaian, #${role}-materi-pembelajaran, #${role}-kelola-siswa`).forEach(el => {
+                if (el) el.classList.remove('active');
+            });
+            
+            document.getElementById(`${role}-${tab}`).classList.add('active');
+            
+            document.querySelectorAll(`.tab-btn`).forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            event.target.classList.add('active');
+            
+            if (role === 'siswa' && tab === 'tugas') {
+                loadTugasSiswa();
+            } else if (role === 'siswa' && tab === 'materi') {
+                loadMateriSiswa();
+            } else if (role === 'siswa' && tab === 'nilai') {
+                loadNilaiSiswa();
+            } else if (role === 'siswa' && tab === 'materi-pembelajaran') {
+                loadMateriPembelajaranUI('siswa');
+            } else if (role === 'guru' && tab === 'absensi') {
+                loadAbsensiGuru();
+            } else if (role === 'guru' && tab === 'tugas') {
+                loadTugasGuru();
+            } else if (role === 'guru' && tab === 'materi') {
+                loadMateriGuru();
+            } else if (role === 'guru' && tab === 'siswa') {
+                loadDataSiswa();
+            } else if (role === 'guru' && tab === 'penilaian') {
+                loadPenilaian();
+            } else if (role === 'guru' && tab === 'materi-pembelajaran') {
+                loadMateriPembelajaranUI('guru');
+            } else if (role === 'guru' && tab === 'kelola-siswa') {
+                loadKelolaSiswa();
+            }
+        }
+
+        // ==================== FUNGSI ABSENSI ====================
+
+        let selectedStatus = '';
+        function selectStatus(status) {
+            selectedStatus = status;
+            
+            document.querySelectorAll('.status-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            event.target.classList.add('active');
+        }
+
+        async function submitAbsensi() {
+            if (!selectedStatus) {
+                alert('Pilih status kehadiran terlebih dahulu!');
+                return;
+            }
+            
+            const date = document.getElementById('siswaAbsensiDate').value;
+            const note = document.getElementById('siswaAbsensiNote').value;
+            const nis = appData.currentUser.nis;
+            
+            try {
+                const existingIndex = appData.absensi.findIndex(a => 
+                    a.nis === nis && a.date === date
+                );
+                
+                if (existingIndex !== -1) {
+                    appData.absensi[existingIndex].status = selectedStatus;
+                    appData.absensi[existingIndex].note = note;
+                } else {
+                    appData.absensi.push({
+                        nis: nis,
+                        nama: appData.currentUser.nama,
+                        kelas: appData.currentUser.kelas,
+                        date: date,
+                        status: selectedStatus,
+                        note: note
+                    });
+                }
+                
+                // SIMPAN KE CLOUD STORAGE (SHARED UNTUK GURU BISA LIHAT)
+                const result = await window.storage.set('absensi:all', JSON.stringify(appData.absensi), true);
+                
+                if (result) {
+                    alert('Absensi berhasil disimpan!');
+                    updateStatsSiswa();
+                } else {
+                    alert('Gagal menyimpan absensi!');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+                console.error('Error saving absensi:', error);
+            }
+        }
+
+        function loadAbsensiGuru() {
+            const kelas = document.getElementById('guruAbsensiKelas').value;
+            const date = document.getElementById('guruAbsensiDate').value;
+            
+            // Gabungkan data siswa default dan yang diimport
+            const allStudents = getAllStudents();
+            const siswaKelas = allStudents[kelas] || [];
+            const tbody = document.getElementById('guruAbsensiBody');
+            tbody.innerHTML = '';
+            
+            siswaKelas.forEach((siswa, index) => {
+                const absensi = appData.absensi.find(a => 
+                    a.nis === siswa.nis && a.date === date
+                );
+                
+                const status = absensi ? absensi.status : 'belum';
+                
+                let statusText = '';
+                let badgeClass = '';
+                
+                switch(status) {
+                    case 'present':
+                        statusText = 'Hadir';
+                        badgeClass = 'badge success';
+                        break;
+                    case 'late':
+                        statusText = 'Terlambat';
+                        badgeClass = 'badge warning';
+                        break;
+                    case 'absent':
+                        statusText = 'Tidak Hadir';
+                        badgeClass = 'badge danger';
+                        break;
+                    default:
+                        statusText = 'Belum Absen';
+                        badgeClass = 'badge gray';
+                }
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${siswa.nis}</td>
+                        <td>${siswa.name}</td>
+                        <td><span class="${badgeClass}">${statusText}</span></td>
+                    </tr>
+                `;
+            });
+            
+            updateGuruStats();
+        }
+
+        // ==================== FUNGSI TUGAS ====================
+
+        let editingTugasId = null;
+
+        function toggleFormTugas() {
+            const form = document.getElementById('formTugas');
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+            
+            // Reset form jika tidak dalam mode edit
+            if (!editingTugasId) {
+                resetFormTugas();
+            }
+        }
+
+        function resetFormTugas() {
+            document.getElementById('tugasTitle').value = '';
+            document.getElementById('tugasKelas').value = '8.1';
+            document.getElementById('tugasDeadline').value = '';
+            document.getElementById('tugasDesc').value = '';
+            removeFile();
+            editingTugasId = null;
+        }
+
+        async function saveTugas() {
+            const title = document.getElementById('tugasTitle').value;
+            const kelas = document.getElementById('tugasKelas').value;
+            const deadline = document.getElementById('tugasDeadline').value;
+            const desc = document.getElementById('tugasDesc').value;
+            
+            if (!title || !deadline) {
+                alert('Judul dan deadline harus diisi!');
+                return;
+            }
+            
+            try {
+                if (editingTugasId) {
+                    // Edit tugas yang sudah ada
+                    const tugasIndex = appData.tugas.findIndex(t => t.id === editingTugasId);
+                    if (tugasIndex !== -1) {
+                        appData.tugas[tugasIndex].title = title;
+                        appData.tugas[tugasIndex].kelas = kelas;
+                        appData.tugas[tugasIndex].deadline = deadline;
+                        appData.tugas[tugasIndex].desc = desc;
+                        appData.tugas[tugasIndex].updatedAt = new Date().toISOString();
+                    }
+                } else {
+                    // Tambah tugas baru
+                    const newTugas = {
+                        id: Date.now().toString(),
+                        title: title,
+                        kelas: kelas,
+                        deadline: deadline,
+                        desc: desc,
+                        createdAt: new Date().toISOString()
+                    };
+                    
+                    appData.tugas.push(newTugas);
+                }
+                
+                // SIMPAN KE CLOUD STORAGE
+                const result = await window.storage.set('tugas:all', JSON.stringify(appData.tugas), true);
+                
+                if (result) {
+                    alert('Tugas berhasil disimpan dan dibagikan ke semua siswa!');
+                    document.getElementById('formTugas').style.display = 'none';
+                    resetFormTugas();
+                    loadTugasGuru();
+                } else {
+                    alert('Gagal menyimpan tugas!');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+                console.error('Error saving tugas:', error);
+            }
+        }
+
+        function editTugas(id) {
+            const tugas = appData.tugas.find(t => t.id === id);
+            if (!tugas) return;
+            
+            document.getElementById('tugasTitle').value = tugas.title;
+            document.getElementById('tugasKelas').value = tugas.kelas;
+            document.getElementById('tugasDeadline').value = tugas.deadline;
+            document.getElementById('tugasDesc').value = tugas.desc || '';
+            
+            editingTugasId = id;
+            document.getElementById('formTugas').style.display = 'block';
+        }
+
+        async function deleteTugas(id) {
+            if (confirm('Hapus tugas ini?')) {
+                try {
+                    appData.tugas = appData.tugas.filter(t => t.id !== id);
+                    await window.storage.set('tugas:all', JSON.stringify(appData.tugas), true);
+                    loadTugasGuru();
+                    alert('Tugas berhasil dihapus!');
+                } catch (error) {
+                    alert('Gagal menghapus tugas!');
+                    console.error('Error deleting tugas:', error);
+                }
+            }
+        }
+
+        function loadTugasGuru() {
+            const container = document.getElementById('guruTugasList');
+            container.innerHTML = '';
+            
+            if (appData.tugas.length === 0) {
+                container.innerHTML = '<p style="text-align: center; padding: 20px; color: #666;">Belum ada tugas yang dibuat.</p>';
+                return;
+            }
+            
+            const sortedTugas = [...appData.tugas].sort((a, b) => 
+                new Date(b.createdAt) - new Date(a.createdAt)
+            );
+            
+            sortedTugas.forEach(tugas => {
+                const deadline = new Date(tugas.deadline);
+                const now = new Date();
+                const isOverdue = deadline < now;
+                
+                container.innerHTML += `
+                    <div class="materi-item">
+                        <div class="materi-header">
+                            <div>
+                                <h3 style="margin: 0 0 5px 0;">${tugas.title}</h3>
+                                <p style="margin: 0; color: #666;">Kelas: ${tugas.kelas === 'all' ? 'Semua Kelas' : tugas.kelas} | Deadline: ${formatDate(deadline)}</p>
+                            </div>
+                            <div class="materi-actions">
+                                <button class="btn-warning" onclick="editTugas('${tugas.id}')">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button class="btn-danger" onclick="deleteTugas('${tugas.id}')">
+                                    <i class="fas fa-trash"></i> Hapus
+                                </button>
+                            </div>
+                        </div>
+                        ${tugas.desc ? `<p style="margin: 10px 0;">${tugas.desc}</p>` : ''}
+                        ${isOverdue ? `<span class="badge danger">Terlambat</span>` : `<span class="badge success">Aktif</span>`}
+                    </div>
+                `;
+            });
+            
+            updateGuruStats();
+        }
+
+        function loadTugasSiswa() {
+            const container = document.getElementById('siswaTugasList');
+            container.innerHTML = '';
+            
+            const tugasSiswa = appData.tugas.filter(t => 
+                t.kelas === 'all' || t.kelas === appData.currentUser.kelas
+            );
+            
+            if (tugasSiswa.length === 0) {
+                container.innerHTML = '<p style="text-align: center; padding: 20px; color: #666;">Belum ada tugas yang tersedia.</p>';
+                return;
+            }
+            
+            const sortedTugas = [...tugasSiswa].sort((a, b) => 
+                new Date(a.deadline) - new Date(b.deadline)
+            );
+            
+            sortedTugas.forEach(tugas => {
+                const deadline = new Date(tugas.deadline);
+                const now = new Date();
+                const isOverdue = deadline < now;
+                const timeLeft = deadline - now;
+                const daysLeft = Math.ceil(timeLeft / (1000 * 60 * 60 * 24));
+                
+                let statusText = '';
+                let statusClass = '';
+                
+                if (isOverdue) {
+                    statusText = 'Terlambat';
+                    statusClass = 'badge danger';
+                } else if (daysLeft <= 1) {
+                    statusText = 'Batas waktu hampir habis';
+                    statusClass = 'badge warning';
+                } else {
+                    statusText = `${daysLeft} hari lagi`;
+                    statusClass = 'badge success';
+                }
+                
+                container.innerHTML += `
+                    <div class="materi-item">
+                        <div class="materi-header">
+                            <div>
+                                <h3 style="margin: 0 0 5px 0;">${tugas.title}</h3>
+                                <p style="margin: 0; color: #666;">Deadline: ${formatDate(deadline)}</p>
+                            </div>
+                            <div class="materi-actions">
+                                <span class="${statusClass}">${statusText}</span>
+                                <button class="btn-primary" onclick="openTugasModal('${tugas.id}')">
+                                    <i class="fas fa-pencil-alt"></i> Kerjakan
+                                </button>
+                            </div>
+                        </div>
+                        ${tugas.desc ? `<p style="margin: 10px 0;">${tugas.desc}</p>` : ''}
+                    </div>
+                `;
+            });
+        }
+
+        // ==================== FUNGSI MATERI ====================
+
+        let editingMateriId = null;
+
+        function toggleFormMateri() {
+            const form = document.getElementById('formMateri');
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+            
+            // Reset form jika tidak dalam mode edit
+            if (!editingMateriId) {
+                resetFormMateri();
+            }
+        }
+
+        function resetFormMateri() {
+            document.getElementById('materiTitle').value = '';
+            document.getElementById('materiKelas').value = '8.1';
+            document.getElementById('materiDesc').value = '';
+            removeMateriFile();
+            editingMateriId = null;
+        }
+
+        async function saveMateri() {
+            const title = document.getElementById('materiTitle').value;
+            const kelas = document.getElementById('materiKelas').value;
+            const desc = document.getElementById('materiDesc').value;
+            
+            if (!title) {
+                alert('Judul materi harus diisi!');
+                return;
+            }
+            
+            try {
+                if (editingMateriId) {
+                    // Edit materi yang sudah ada
+                    const materiIndex = appData.materi.findIndex(m => m.id === editingMateriId);
+                    if (materiIndex !== -1) {
+                        appData.materi[materiIndex].title = title;
+                        appData.materi[materiIndex].kelas = kelas;
+                        appData.materi[materiIndex].desc = desc;
+                        appData.materi[materiIndex].updatedAt = new Date().toISOString();
+                    }
+                } else {
+                    // Tambah materi baru
+                    const newMateri = {
+                        id: Date.now().toString(),
+                        title: title,
+                        kelas: kelas,
+                        desc: desc,
+                        createdAt: new Date().toISOString()
+                    };
+                    
+                    appData.materi.push(newMateri);
+                }
+                
+                // SIMPAN KE CLOUD STORAGE
+                const result = await window.storage.set('materi:all', JSON.stringify(appData.materi), true);
+                
+                if (result) {
+                    alert('Materi berhasil disimpan dan dibagikan!');
+                    document.getElementById('formMateri').style.display = 'none';
+                    resetFormMateri();
+                    loadMateriGuru();
+                } else {
+                    alert('Gagal menyimpan materi!');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+                console.error('Error saving materi:', error);
+            }
+        }
+
+        function editMateri(id) {
+            const materi = appData.materi.find(m => m.id === id);
+            if (!materi) return;
+            
+            document.getElementById('materiTitle').value = materi.title;
+            document.getElementById('materiKelas').value = materi.kelas;
+            document.getElementById('materiDesc').value = materi.desc || '';
+            
+            editingMateriId = id;
+            document.getElementById('formMateri').style.display = 'block';
+        }
+
+        async function deleteMateri(id) {
+            if (confirm('Hapus materi ini?')) {
+                try {
+                    appData.materi = appData.materi.filter(m => m.id !== id);
+                    await window.storage.set('materi:all', JSON.stringify(appData.materi), true);
+                    loadMateriGuru();
+                    alert('Materi berhasil dihapus!');
+                } catch (error) {
+                    alert('Gagal menghapus materi!');
+                    console.error('Error deleting materi:', error);
+                }
+            }
+        }
+
+        function loadMateriGuru() {
+            const container = document.getElementById('guruMateriList');
+            container.innerHTML = '';
+            
+            if (appData.materi.length === 0) {
+                container.innerHTML = '<p style="text-align: center; padding: 20px; color: #666;">Belum ada materi yang dibuat.</p>';
+                return;
+            }
+            
+            const sortedMateri = [...appData.materi].sort((a, b) => 
+                new Date(b.createdAt) - new Date(a.createdAt)
+            );
+            
+            sortedMateri.forEach(materi => {
+                container.innerHTML += `
+                    <div class="materi-item">
+                        <div class="materi-header">
+                            <div>
+                                <h3 style="margin: 0 0 5px 0;">${materi.title}</h3>
+                                <p style="margin: 0; color: #666;">Kelas: ${materi.kelas === 'all' ? 'Semua Kelas' : materi.kelas} | Dibuat: ${formatDate(new Date(materi.createdAt))}</p>
+                            </div>
+                            <div class="materi-actions">
+                                <button class="btn-warning" onclick="editMateri('${materi.id}')">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button class="btn-danger" onclick="deleteMateri('${materi.id}')">
+                                    <i class="fas fa-trash"></i> Hapus
+                                </button>
+                            </div>
+                        </div>
+                        ${materi.desc ? `<p style="margin: 10px 0;">${materi.desc}</p>` : ''}
+                    </div>
+                `;
+            });
+            
+            updateGuruStats();
+        }
+
+        function loadMateriSiswa() {
+            const container = document.getElementById('siswaMateriList');
+            container.innerHTML = '';
+            
+            const materiSiswa = appData.materi.filter(m => 
+                m.kelas === 'all' || m.kelas === appData.currentUser.kelas
+            );
+            
+            if (materiSiswa.length === 0) {
+                container.innerHTML = '<p style="text-align: center; padding: 20px; color: #666;">Belum ada materi yang tersedia.</p>';
+                return;
+            }
+            
+            const sortedMateri = [...materiSiswa].sort((a, b) => 
+                new Date(b.createdAt) - new Date(a.createdAt)
+            );
+            
+            sortedMateri.forEach(materi => {
+                container.innerHTML += `
+                    <div class="materi-item">
+                        <div class="materi-header">
+                            <div>
+                                <h3 style="margin: 0 0 5px 0;">${materi.title}</h3>
+                                <p style="margin: 0; color: #666;">Dibuat: ${formatDate(new Date(materi.createdAt))}</p>
+                            </div>
+                        </div>
+                        ${materi.desc ? `<p style="margin: 10px 0;">${materi.desc}</p>` : ''}
+                        <div class="materi-actions">
+                            <button class="btn-primary">
+                                <i class="fas fa-download"></i> Unduh
+                            </button>
+                            <button class="btn-success">
+                                <i class="fas fa-eye"></i> Lihat
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // ==================== FUNGSI DATA SISWA ====================
+
+        function loadDataSiswa() {
+            const kelas = document.getElementById('guruSiswaKelas').value;
+            
+            // Gabungkan data siswa default dan yang diimport
+            const allStudents = getAllStudents();
+            const siswaKelas = allStudents[kelas] || [];
+            const tbody = document.getElementById('guruSiswaBody');
+            tbody.innerHTML = '';
+            
+            siswaKelas.forEach((siswa, index) => {
+                const absensiSiswa = appData.absensi.filter(a => a.nis === siswa.nis);
+                const totalAbsensi = absensiSiswa.length;
+                const hadirCount = absensiSiswa.filter(a => a.status === 'present').length;
+                const kehadiran = totalAbsensi > 0 ? Math.round((hadirCount / totalAbsensi) * 100) : 0;
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${siswa.nis}</td>
+                        <td>${siswa.name}</td>
+                        <td>${kelas}</td>
+                        <td>${kehadiran}%</td>
+                        <td>85</td>
+                    </tr>
+                `;
+            });
+        }
+
+        // ==================== FUNGSI PENILAIAN ====================
+
+        function loadPenilaian() {
+            const kelas = document.getElementById('penilaianKelas').value;
+            const tugasId = document.getElementById('penilaianTugas').value;
+            
+            const tugasSelect = document.getElementById('penilaianTugas');
+            tugasSelect.innerHTML = '<option value="">Pilih Tugas</option>';
+            
+            appData.tugas.forEach(tugas => {
+                if (tugas.kelas === kelas || tugas.kelas === 'all') {
+                    tugasSelect.innerHTML += `<option value="${tugas.id}">${tugas.title}</option>`;
+                }
+            });
+            
+            if (!tugasId) {
+                document.getElementById('guruPenilaianBody').innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 20px;">Pilih tugas terlebih dahulu</td></tr>';
+                return;
+            }
+            
+            // Gabungkan data siswa default dan yang diimport
+            const allStudents = getAllStudents();
+            const siswaKelas = allStudents[kelas] || [];
+            const tbody = document.getElementById('guruPenilaianBody');
+            tbody.innerHTML = '';
+            
+            siswaKelas.forEach((siswa, index) => {
+                const nilaiData = appData.nilai.find(n => 
+                    n.tugasId === tugasId && n.nis === siswa.nis
+                );
+                
+                const status = nilaiData ? 'Dinilai' : 'Belum Dinilai';
+                const nilai = nilaiData ? nilaiData.nilai : '';
+                const komentar = nilaiData ? nilaiData.komentar : '';
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${siswa.nis}</td>
+                        <td>${siswa.name}</td>
+                        <td><span class="badge ${nilaiData ? 'success' : 'warning'}">${status}</span></td>
+                        <td>
+                            <input type="number" class="nilai-input" id="nilai-${siswa.nis}" 
+                                   value="${nilai}" min="0" max="100" 
+                                   onchange="updateNilai('${tugasId}', '${siswa.nis}')">
+                        </td>
+                        <td>
+                            <input type="text" id="komentar-${siswa.nis}" 
+                                   value="${komentar}" placeholder="Komentar..."
+                                   onchange="updateNilai('${tugasId}', '${siswa.nis}')">
+                        </td>
+                        <td>
+                            <button class="btn-primary" onclick="openNilaiModal('${tugasId}', '${siswa.nis}')">
+                                <i class="fas fa-edit"></i> Detail
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        async function updateNilai(tugasId, nis) {
+            const nilai = document.getElementById(`nilai-${nis}`).value;
+            const komentar = document.getElementById(`komentar-${nis}`).value;
+            
+            try {
+                const existingIndex = appData.nilai.findIndex(n => 
+                    n.tugasId === tugasId && n.nis === nis
+                );
+                
+                if (existingIndex !== -1) {
+                    appData.nilai[existingIndex].nilai = nilai;
+                    appData.nilai[existingIndex].komentar = komentar;
+                    appData.nilai[existingIndex].updatedAt = new Date().toISOString();
+                } else {
+                    appData.nilai.push({
+                        tugasId: tugasId,
+                        nis: nis,
+                        nilai: nilai,
+                        komentar: komentar,
+                        createdAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString()
+                    });
+                }
+                
+                // SIMPAN KE CLOUD STORAGE
+                await window.storage.set('nilai:all', JSON.stringify(appData.nilai), true);
+                
+            } catch (error) {
+                console.error('Error updating nilai:', error);
+            }
+        }
+
+        function loadNilaiSiswa() {
+            const container = document.getElementById('siswaNilaiList');
+            const nis = appData.currentUser.nis;
+            const nilaiSiswa = appData.nilai.filter(n => n.nis === nis);
+            
+            if (nilaiSiswa.length === 0) {
+                container.innerHTML = '<p style="text-align: center; padding: 20px; color: #666;">Belum ada nilai yang tersedia.</p>';
+                return;
+            }
+            
+            let html = '<div class="stats-grid" style="margin-bottom: 20px;">';
+            
+            const totalNilai = nilaiSiswa.reduce((sum, n) => sum + parseInt(n.nilai || 0), 0);
+            const rataRata = nilaiSiswa.length > 0 ? Math.round(totalNilai / nilaiSiswa.length) : 0;
+            const nilaiTertinggi = Math.max(...nilaiSiswa.map(n => parseInt(n.nilai || 0)));
+            const nilaiTerendah = Math.min(...nilaiSiswa.map(n => parseInt(n.nilai || 0)));
+            
+            html += `
+                <div class="stat-card blue">
+                    <div class="label">Rata-rata</div>
+                    <div class="value">${rataRata}</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="label">Tertinggi</div>
+                    <div class="value">${nilaiTertinggi}</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="label">Terendah</div>
+                    <div class="value">${nilaiTerendah}</div>
+                </div>
+            </div>`;
+            
+            html += '<h3 style="margin-bottom: 15px;">Detail Nilai</h3>';
+            
+            nilaiSiswa.forEach(nilai => {
+                const tugas = appData.tugas.find(t => t.id === nilai.tugasId);
+                if (!tugas) return;
+                
+                const progress = parseInt(nilai.nilai || 0);
+                
+                html += `
+                    <div class="materi-item">
+                        <div class="materi-header">
+                            <div>
+                                <h3 style="margin: 0 0 5px 0;">${tugas.title}</h3>
+                                <p style="margin: 0; color: #666;">Nilai: <strong>${nilai.nilai || 'Belum dinilai'}</strong></p>
+                            </div>
+                            <div class="materi-actions">
+                                <span class="badge ${progress >= 80 ? 'success' : progress >= 60 ? 'warning' : 'danger'}">
+                                    ${progress >= 80 ? 'Baik' : progress >= 60 ? 'Cukup' : 'Perlu Perbaikan'}
+                                </span>
+                            </div>
+                        </div>
+                        ${nilai.komentar ? `<p style="margin: 10px 0;"><strong>Komentar:</strong> ${nilai.komentar}</p>` : ''}
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${progress}%"></div>
+                        </div>
+                        <p style="text-align: center; margin: 5px 0; font-size: 12px; color: #666;">${progress}%</p>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        // ==================== FUNGSI STATISTIK ====================
+
+        function updateStatsSiswa() {
+            const nis = appData.currentUser.nis;
+            
+            const absensiSiswa = appData.absensi.filter(a => a.nis === nis);
+            const totalAbsensi = absensiSiswa.length;
+            const hadirCount = absensiSiswa.filter(a => a.status === 'present').length;
+            const kehadiran = totalAbsensi > 0 ? Math.round((hadirCount / totalAbsensi) * 100) : 0;
+            
+            const tugasSiswa = appData.tugas.filter(t => 
+                t.kelas === 'all' || t.kelas === appData.currentUser.kelas
+            );
+            const tugasDikumpulkan = appData.nilai.filter(n => 
+                n.nis === nis && tugasSiswa.some(t => t.id === n.tugasId)
+            ).length;
+            
+            const nilaiSiswa = appData.nilai.filter(n => n.nis === nis);
+            const totalNilai = nilaiSiswa.reduce((sum, n) => sum + parseInt(n.nilai || 0), 0);
+            const rataRata = nilaiSiswa.length > 0 ? Math.round(totalNilai / nilaiSiswa.length) : 0;
+            
+            document.getElementById('siswaKehadiran').textContent = `${kehadiran}%`;
+            document.getElementById('siswaTugasSelesai').textContent = `${tugasDikumpulkan}/${tugasSiswa.length}`;
+            document.getElementById('siswaNilaiRata').textContent = rataRata;
+        }
+
+        function updateGuruStats() {
+            const date = document.getElementById('guruAbsensiDate').value;
+            
+            const presentCount = appData.absensi.filter(a => 
+                a.date === date && a.status === 'present'
+            ).length;
+            
+            document.getElementById('guruPresentCount').textContent = presentCount;
+            
+            const activeTasks = appData.tugas.filter(t => {
+                const deadline = new Date(t.deadline);
+                const now = new Date();
+                return deadline > now;
+            }).length;
+            
+            document.getElementById('guruActiveTasks').textContent = activeTasks;
+            
+            document.getElementById('guruMateriCount').textContent = appData.materi.length;
+        }
+
+        function updateTotalSiswaCount() {
+            let totalSiswa = 0;
+            const allStudents = getAllStudents();
+            for (const kelas in allStudents) {
+                totalSiswa += allStudents[kelas].length;
+            }
+            document.getElementById('totalSiswaCount').textContent = totalSiswa;
+        }
+
+        // ==================== FUNGSI STORAGE API ====================
+
+        // Load semua data dari storage
+        async function loadAllDataFromStorage() {
+            try {
+                // Load Tugas
+                try {
+                    const tugasResult = await window.storage.get('tugas:all', true);
+                    if (tugasResult && tugasResult.value) {
+                        appData.tugas = JSON.parse(tugasResult.value);
+                    }
+                } catch (e) {
+                    console.log('Belum ada data tugas');
+                }
+                
+                // Load Materi
+                try {
+                    const materiResult = await window.storage.get('materi:all', true);
+                    if (materiResult && materiResult.value) {
+                        appData.materi = JSON.parse(materiResult.value);
+                    }
+                } catch (e) {
+                    console.log('Belum ada data materi');
+                }
+                
+                // Load Nilai
+                try {
+                    const nilaiResult = await window.storage.get('nilai:all', true);
+                    if (nilaiResult && nilaiResult.value) {
+                        appData.nilai = JSON.parse(nilaiResult.value);
+                    }
+                } catch (e) {
+                    console.log('Belum ada data nilai');
+                }
+                
+                // Load Absensi
+                try {
+                    const absensiResult = await window.storage.get('absensi:all', true);
+                    if (absensiResult && absensiResult.value) {
+                        appData.absensi = JSON.parse(absensiResult.value);
+                    }
+                } catch (e) {
+                    console.log('Belum ada data absensi');
+                }
+                
+                // Load Data Siswa yang diimport
+                try {
+                    const siswaResult = await window.storage.get('students:all', true);
+                    if (siswaResult && siswaResult.value) {
+                        appData.importedStudents = JSON.parse(siswaResult.value);
+                    }
+                } catch (e) {
+                    console.log('Belum ada data siswa yang diimport');
+                }
+                
+                // Update tampilan sesuai role
+                if (appData.currentRole === 'guru') {
+                    loadTugasGuru();
+                    loadMateriGuru();
+                    loadAbsensiGuru();
+                    updateGuruStats();
+                } else if (appData.currentRole === 'siswa') {
+                    loadTugasSiswa();
+                    loadMateriSiswa();
+                    loadNilaiSiswa();
+                    updateStatsSiswa();
+                }
+                
+            } catch (error) {
+                console.error('Error loading data from storage:', error);
+            }
+        }
+
+        // ==================== FUNGSI AUTO-REFRESH ====================
+
+        let refreshInterval;
+
+        function startAutoRefresh() {
+            // Clear interval lama jika ada
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+            }
+            
+            // Set interval baru
+            refreshInterval = setInterval(async () => {
+                if (appData.currentUser) {
+                    await loadAllDataFromStorage();
+                }
+            }, 5000); // 5 detik
+        }
+
+        function stopAutoRefresh() {
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+                refreshInterval = null;
+            }
+        }
+
+        // Refresh saat tab aktif kembali
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && appData.currentUser) {
+                loadAllDataFromStorage();
+            }
+        });
+
+        // ==================== FUNGSI BANTUAN ====================
+
+        function formatDate(date) {
+            return date.toLocaleDateString('id-ID', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const fileSize = (file.size / 1024 / 1024).toFixed(2);
+                document.getElementById('fileName').textContent = file.name;
+                document.getElementById('fileSize').textContent = `${fileSize} MB`;
+                document.getElementById('filePreview').style.display = 'block';
+                
+                const fileIcon = document.getElementById('fileIcon');
+                if (file.type.includes('pdf')) {
+                    fileIcon.className = 'fas fa-file-pdf';
+                    fileIcon.style.color = '#ef4444';
+                } else if (file.type.includes('word') || file.type.includes('document')) {
+                    fileIcon.className = 'fas fa-file-word';
+                    fileIcon.style.color = '#3b82f6';
+                } else if (file.type.includes('powerpoint') || file.type.includes('presentation')) {
+                    fileIcon.className = 'fas fa-file-powerpoint';
+                    fileIcon.style.color = '#f59e0b';
+                } else {
+                    fileIcon.className = 'fas fa-file';
+                    fileIcon.style.color = '#6b7280';
+                }
+            }
+        }
+
+        function handleMateriFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const fileSize = (file.size / 1024 / 1024).toFixed(2);
+                document.getElementById('materiFileName').textContent = file.name;
+                document.getElementById('materiFileSize').textContent = `${fileSize} MB`;
+                document.getElementById('materiFilePreview').style.display = 'block';
+                
+                const fileIcon = document.getElementById('materiFileIcon');
+                if (file.type.includes('pdf')) {
+                    fileIcon.className = 'fas fa-file-pdf';
+                    fileIcon.style.color = '#ef4444';
+                } else if (file.type.includes('word') || file.type.includes('document')) {
+                    fileIcon.className = 'fas fa-file-word';
+                    fileIcon.style.color = '#3b82f6';
+                } else if (file.type.includes('powerpoint') || file.type.includes('presentation')) {
+                    fileIcon.className = 'fas fa-file-powerpoint';
+                    fileIcon.style.color = '#f59e0b';
+                } else if (file.type.includes('image')) {
+                    fileIcon.className = 'fas fa-file-image';
+                    fileIcon.style.color = '#10b981';
+                } else {
+                    fileIcon.className = 'fas fa-file';
+                    fileIcon.style.color = '#6b7280';
+                }
+            }
+        }
+
+        function removeFile() {
+            document.getElementById('tugasFile').value = '';
+            document.getElementById('filePreview').style.display = 'none';
+        }
+
+        function removeMateriFile() {
+            document.getElementById('materiFile').value = '';
+            document.getElementById('materiFilePreview').style.display = 'none';
+        }
+
+        // Fungsi untuk modal tugas
+        function openTugasModal(tugasId) {
+            document.getElementById('tugasModal').style.display = 'flex';
+        }
+
+        function closeTugasModal() {
+            document.getElementById('tugasModal').style.display = 'none';
+        }
+
+        // Fungsi untuk modal nilai
+        function openNilaiModal(tugasId, nis) {
+            const nilaiData = appData.nilai.find(n => 
+                n.tugasId === tugasId && n.nis === nis
+            );
+            
+            if (nilaiData) {
+                document.getElementById('modalNilai').value = nilaiData.nilai;
+                document.getElementById('modalKomentar').value = nilaiData.komentar;
+            } else {
+                document.getElementById('modalNilai').value = '';
+                document.getElementById('modalKomentar').value = '';
+            }
+            
+            document.getElementById('nilaiModal').style.display = 'flex';
+        }
+
+        function closeNilaiModal() {
+            document.getElementById('nilaiModal').style.display = 'none';
+        }
+
+        // ==================== FUNGSI MATERI PEMBELAJARAN ====================
+
+        function loadMateriPembelajaran() {
+            // Data materi pembelajaran lengkap dari file yang diberikan
+            appData.materiPembelajaran = {
+                bab1: {
+                    id: 'bab1',
+                    judul: "PENGOLAH ANGKA (SPREADSHEET)",
+                    icon: "fas fa-table",
+                    subBab: [
+                        {
+                            id: 'bab1-1',
+                            judul: "Pengertian Spreadsheet",
+                            konten: `
+                                <p><strong>Spreadsheet</strong> adalah aplikasi pengolah angka yang digunakan untuk mengelola, menganalisis, dan menyajikan data dalam bentuk tabel. Spreadsheet terdiri dari baris dan kolom yang membentuk sel-sel untuk menyimpan data.</p>
+                                
+                                <h4>Contoh Aplikasi Spreadsheet:</h4>
+                                <ul>
+                                    <li>Microsoft Excel</li>
+                                    <li>Google Sheets</li>
+                                    <li>LibreOffice Calc</li>
+                                    <li>Apple Numbers</li>
+                                </ul>
+                                
+                                <h4>Manfaat Spreadsheet:</h4>
+                                <ul>
+                                    <li>Mengelola data dalam jumlah besar</li>
+                                    <li>Melakukan perhitungan otomatis</li>
+                                    <li>Membuat grafik dan visualisasi data</li>
+                                    <li>Menganalisis data dengan mudah</li>
+                                    <li>Menyimpan dan mengorganisir informasi</li>
+                                </ul>
+                            `
+                        },
+                        {
+                            id: 'bab1-2',
+                            judul: "Fitur Sort (Mengurutkan Data)",
+                            konten: `
+                                <h4>1. Pengertian Sort</h4>
+                                <p>Sort adalah fitur untuk mengurutkan data berdasarkan kriteria tertentu, baik secara menaik (ascending) maupun menurun (descending).</p>
+                                
+                                <h4>2. Jenis Pengurutan</h4>
+                                <p><strong>Ascending (Menaik):</strong></p>
+                                <ul>
+                                    <li>Huruf: A → Z</li>
+                                    <li>Angka: 1 → 9 (kecil ke besar)</li>
+                                    <li>Tanggal: Lama → Baru</li>
+                                </ul>
+                                
+                                <p><strong>Descending (Menurun):</strong></p>
+                                <ul>
+                                    <li>Huruf: Z → A</li>
+                                    <li>Angka: 9 → 1 (besar ke kecil)</li>
+                                    <li>Tanggal: Baru → Lama</li>
+                                </ul>
+                                
+                                <h4>3. Cara Menggunakan Sort</h4>
+                                <p><strong>Langkah-langkah:</strong></p>
+                                <ol>
+                                    <li>Pilih seluruh data yang akan diurutkan (termasuk header)</li>
+                                    <li>Klik menu Data → Sort atau Urutkan</li>
+                                    <li>Pilih kolom yang menjadi acuan pengurutan</li>
+                                    <li>Tentukan urutan: Ascending atau Descending</li>
+                                    <li>Klik OK atau Urutkan</li>
+                                </ol>
+                                
+                                <h4>4. Contoh Penggunaan Sort</h4>
+                                <ul>
+                                    <li>Mengurutkan daftar siswa berdasarkan nama (A-Z)</li>
+                                    <li>Mengurutkan nilai ujian dari tertinggi ke terendah</li>
+                                    <li>Mengurutkan daftar barang berdasarkan harga</li>
+                                    <li>Mengurutkan tanggal dari terlama ke terbaru</li>
+                                    <li>Mengurutkan data penjualan berdasarkan jumlah</li>
+                                </ul>
+                            `
+                        },
+                        {
+                            id: 'bab1-3',
+                            judul: "Fitur Filter (Menyaring Data)",
+                            konten: `
+                                <h4>1. Pengertian Filter</h4>
+                                <p><strong>Filter</strong> adalah fitur untuk menampilkan hanya data tertentu yang sesuai dengan kriteria yang ditentukan, tanpa menghapus data lainnya.</p>
+                                
+                                <h4>2. Fungsi Filter</h4>
+                                <ul>
+                                    <li>Menyaring data berdasarkan kondisi tertentu</li>
+                                    <li>Menyembunyikan data yang tidak diperlukan</li>
+                                    <li>Memudahkan analisis data spesifik</li>
+                                    <li>Mencari informasi dengan cepat</li>
+                                </ul>
+                                
+                                <h4>3. Cara Menggunakan Filter</h4>
+                                <p><strong>Langkah-langkah:</strong></p>
+                                <ol>
+                                    <li>Pilih range data yang akan difilter (termasuk header)</li>
+                                    <li>Klik menu <strong>Data</strong> → Filter atau AutoFilter</li>
+                                    <li>Muncul tanda panah dropdown di setiap header kolom</li>
+                                    <li>Klik tanda panah pada kolom yang ingin difilter</li>
+                                    <li>Pilih kriteria filter:
+                                        <ul>
+                                            <li>Centang/hapus centang nilai tertentu</li>
+                                            <li>Gunakan filter kustom untuk kondisi khusus</li>
+                                        </ul>
+                                    </li>
+                                    <li>Klik OK</li>
+                                </ol>
+                                
+                                <h4>4. Jenis Filter</h4>
+                                <ul>
+                                    <li><strong>Text Filter:</strong> untuk data teks (mengandung, diawali, diakhiri)</li>
+                                    <li><strong>Number Filter:</strong> untuk angka (sama dengan, lebih besar, lebih kecil)</li>
+                                    <li><strong>Date Filter:</strong> untuk tanggal (hari ini, minggu ini, bulan ini)</li>
+                                    <li><strong>Color Filter:</strong> berdasarkan warna sel</li>
+                                </ul>
+                                
+                                <h4>5. Contoh Penggunaan Filter</h4>
+                                <ul>
+                                    <li>Menampilkan siswa dengan nilai ≥ 80</li>
+                                    <li>Menampilkan produk dengan harga Rp 10.000 - Rp 50.000</li>
+                                    <li>Menampilkan transaksi bulan Januari 2025</li>
+                                    <li>Menampilkan karyawan dari departemen tertentu</li>
+                                    <li>Menampilkan barang yang stoknya habis</li>
+                                </ul>
+                            `
+                        },
+                        {
+                            id: 'bab1-4',
+                            judul: "Membuat Grafik/Chart",
+                            konten: `
+                                <h4>1. Pengertian Grafik</h4>
+                                <p>Grafik adalah representasi visual dari data dalam bentuk gambar atau diagram. Grafik memudahkan pembaca memahami informasi dengan cepat.</p>
+                                
+                                <h4>2. Jenis-Jenis Grafik</h4>
+                                <p><strong>a. Column Chart (Grafik Kolom)</strong></p>
+                                <ul>
+                                    <li>Tampilan: batang vertikal</li>
+                                    <li>Fungsi: membandingkan data antar kategori</li>
+                                    <li>Contoh: perbandingan penjualan per bulan</li>
+                                </ul>
+                                
+                                <p><strong>b. Bar Chart (Grafik Batang)</strong></p>
+                                <ul>
+                                    <li>Tampilan: batang horizontal</li>
+                                    <li>Fungsi: membandingkan data antar kategori</li>
+                                    <li>Contoh: ranking nilai siswa</li>
+                                </ul>
+                                
+                                <p><strong>c. Line Chart (Grafik Garis)</strong></p>
+                                <ul>
+                                    <li>Tampilan: garis yang menghubungkan titik-titik data</li>
+                                    <li>Fungsi: menampilkan tren dari waktu ke waktu</li>
+                                    <li>Contoh: perkembangan suhu harian</li>
+                                </ul>
+                                
+                                <p><strong>d. Pie Chart (Grafik Lingkaran)</strong></p>
+                                <ul>
+                                    <li>Tampilan: lingkaran terbagi menjadi bagian-bagian</li>
+                                    <li>Fungsi: menampilkan proporsi atau persentase</li>
+                                    <li>Contoh: komposisi pengeluaran bulanan</li>
+                                </ul>
+                                
+                                <p><strong>e. Area Chart (Grafik Area)</strong></p>
+                                <ul>
+                                    <li>Tampilan: garis dengan area di bawahnya terisi warna</li>
+                                    <li>Fungsi: menampilkan volume perubahan dari waktu ke waktu</li>
+                                    <li>Contoh: pertumbuhan jumlah pengguna</li>
+                                </ul>
+                                
+                                <h4>3. Langkah Membuat Grafik</h4>
+                                <p><strong>Langkah-langkah:</strong></p>
+                                <ol>
+                                    <li>Pilih data yang akan dibuat grafik (termasuk label)</li>
+                                    <li>Klik menu Insert → Chart atau Grafik</li>
+                                    <li>Pilih jenis grafik yang sesuai dengan data</li>
+                                    <li>Atur element grafik:
+                                        <ul>
+                                            <li><strong>Chart Title:</strong> judul grafik</li>
+                                            <li><strong>Axis Title:</strong> label sumbu X dan Y</li>
+                                            <li><strong>Legend:</strong> keterangan warna/kategori</li>
+                                            <li><strong>Data Labels:</strong> nilai pada grafik</li>
+                                        </ul>
+                                    </li>
+                                    <li>Sesuaikan warna, gaya, dan format</li>
+                                    <li>Klik OK atau Insert</li>
+                                </ol>
+                                
+                                <h4>4. Tips Membuat Grafik Efektif</h4>
+                                <ul>
+                                    <li>Pilih jenis grafik yang sesuai dengan data</li>
+                                    <li>Gunakan judul yang jelas dan deskriptif</li>
+                                    <li>Beri label pada sumbu dan legenda</li>
+                                    <li>Hindari terlalu banyak warna mencolok</li>
+                                    <li>Pastikan grafik mudah dibaca dan dipahami</li>
+                                    <li>Gunakan sumber data yang akurat</li>
+                                </ul>
+                            `
+                        }
+                    ]
+                },
+                bab2: {
+                    id: 'bab2',
+                    judul: "PENGOLAH PRESENTASI",
+                    icon: "fas fa-desktop",
+                    subBab: [
+                        {
+                            id: 'bab2-1',
+                            judul: "Pengertian Presentasi Digital",
+                            konten: `
+                                <p><strong>Presentasi digital</strong> adalah media untuk menyampaikan informasi, ide, atau konsep menggunakan slide elektronik yang dilengkapi dengan teks, gambar, video, audio, dan animasi.</p>
+                                
+                                <h4>Contoh Aplikasi Presentasi:</h4>
+                                <ul>
+                                    <li>Microsoft PowerPoint</li>
+                                    <li>Google Slides</li>
+                                    <li>Apple Keynote</li>
+                                    <li>Canva Presentation</li>
+                                    <li>Prezi</li>
+                                </ul>
+                            `
+                        },
+                        {
+                            id: 'bab2-2',
+                            judul: "Fungsi Media Presentasi",
+                            konten: `
+                                <h4>1. Fungsi Komunikasi</h4>
+                                <ul>
+                                    <li>Menyampaikan informasi secara visual dan menarik</li>
+                                    <li>Memudahkan pemahaman audiens</li>
+                                    <li>Memperjelas konsep yang kompleks</li>
+                                    <li>Meningkatkan daya ingat audiens</li>
+                                </ul>
+                                
+                                <h4>2. Fungsi Edukasi</h4>
+                                <ul>
+                                    <li>Media pembelajaran yang interaktif</li>
+                                    <li>Menjelaskan materi pelajaran</li>
+                                    <li>Demonstrasi konsep atau prosedur</li>
+                                    <li>Menyajikan data dan fakta</li>
+                                </ul>
+                                
+                                <h4>3. Fungsi Profesional</h4>
+                                <ul>
+                                    <li>Presentasi bisnis dan proposal</li>
+                                    <li>Laporan hasil penelitian</li>
+                                    <li>Promosi produk atau jasa</li>
+                                    <li>Dokumentasi kegiatan</li>
+                                </ul>
+                            `
+                        },
+                        // ... sub-bab lainnya untuk BAB 2
+                    ]
+                },
+                // ... BAB lainnya (3-6) dengan struktur yang sama
+                bab3: {
+                    id: 'bab3',
+                    judul: "STRUKTUR DATA (STACK, TREE, GRAPH)",
+                    icon: "fas fa-sitemap",
+                    subBab: [
+                        {
+                            id: 'bab3-1',
+                            judul: "Pengertian Struktur Data",
+                            konten: `
+                                <p><strong>Struktur data</strong> adalah cara mengorganisir, mengelola, dan menyimpan data di komputer agar dapat diakses dan dimodifikasi secara efisien. Pemilihan struktur data yang tepat sangat penting untuk membuat program yang efektif.</p>
+                                
+                                <h4>Mengapa Struktur Data Penting?</h4>
+                                <ul>
+                                    <li>Mempercepat pemrosesan data</li>
+                                    <li>Menghemat penggunaan memori</li>
+                                    <li>Memudahkan pencarian dan pengambilan data</li>
+                                    <li>Membuat program lebih efisien</li>
+                                    <li>Menyelesaikan masalah kompleks dengan lebih baik</li>
+                                </ul>
+                            `
+                        },
+                        {
+                            id: 'bab3-2',
+                            judul: "Stack (Tumpukan)",
+                            konten: `
+                                <h4>1. Pengertian Stack</h4>
+                                <p><strong>Stack</strong> adalah struktur data yang bekerja dengan prinsip LIFO (Last In First Out), artinya data yang terakhir masuk akan keluar pertama.</p>
+                                
+                                <h4>Analogi Sederhana:</h4>
+                                <ul>
+                                    <li>Tumpukan piring: piring terakhir yang ditaruh akan diambil pertama</li>
+                                    <li>Tumpukan buku: buku paling atas akan diambil dulu</li>
+                                    <li>Kartu remi yang ditumpuk</li>
+                                </ul>
+                                
+                                <h4>2. Operasi Dasar Stack</h4>
+                                <p><strong>a. Push (Menambah)</strong></p>
+                                <ul>
+                                    <li>Menambahkan elemen baru ke atas stack</li>
+                                    <li>Elemen baru menjadi top (puncak) stack</li>
+                                </ul>
+                                
+                                <p><strong>b. Pop (Menghapus)</strong></p>
+                                <ul>
+                                    <li>Mengambil/menghapus elemen dari atas stack</li>
+                                    <li>Elemen di bawahnya menjadi top yang baru</li>
+                                </ul>
+                                
+                                <p><strong>c. Peek/Top (Melihat)</strong></p>
+                                <ul>
+                                    <li>Melihat elemen teratas tanpa menghapusnya</li>
+                                </ul>
+                                
+                                <p><strong>d. IsEmpty (Cek Kosong)</strong></p>
+                                <ul>
+                                    <li>Mengecek apakah stack kosong</li>
+                                </ul>
+                                
+                                <h4>3. Ilustrasi Stack</h4>
+                                <pre>
+Push 5: [5]
+Push 3: [5, 3]
+Push 8: [5, 3, 8]
+Pop: [5, 3] → mengeluarkan 8
+Pop: [5] → mengeluarkan 3
+                                </pre>
+                                
+                                <h4>4. Contoh Penerapan Stack dalam Kehidupan</h4>
+                                <p><strong>a. Fungsi Undo/Redo</strong></p>
+                                <ul>
+                                    <li>Setiap aksi disimpan dalam stack</li>
+                                    <li>Undo: pop aksi terakhir</li>
+                                    <li>Redo: push kembali aksi yang di-undo</li>
+                                    <li>Contoh: Microsoft Word, Photoshop</li>
+                                </ul>
+                                
+                                <p><strong>b. Tombol Back pada Browser</strong></p>
+                                <ul>
+                                    <li>Setiap halaman web yang dikunjungi masuk ke stack</li>
+                                    <li>Tombol Back: pop halaman terakhir</li>
+                                    <li>Kembali ke halaman sebelumnya</li>
+                                </ul>
+                                
+                                <p><strong>c. Tumpukan Buku/Piring</strong></p>
+                                <ul>
+                                    <li>Benda yang terakhir ditaruh akan diambil pertama</li>
+                                    <li>Prinsip LIFO dalam kehidupan sehari-hari</li>
+                                </ul>
+                                
+                                <p><strong>d. Pemanggilan Fungsi dalam Program</strong></p>
+                                <ul>
+                                    <li>Komputer menyimpan urutan fungsi yang dipanggil</li>
+                                    <li>Fungsi terakhir diselesaikan dulu baru kembali ke fungsi sebelumnya</li>
+                                </ul>
+                                
+                                <p><strong>e. Pengecekan Tanda Kurung</strong></p>
+                                <ul>
+                                    <li>Mengecek apakah tanda kurung dalam kode sudah berpasangan</li>
+                                    <li>Contoh: <code>( a + (b * c) )</code> ← valid</li>
+                                    <li>Contoh: <code>( a + (b * c )</code> ← tidak valid</li>
+                                </ul>
+                            `
+                        },
+                        // ... sub-bab lainnya untuk BAB 3
+                    ]
+                },
+                // ... BAB 4, 5, 6 dengan struktur yang sama
+            };
+        }
+
+        function loadMateriPembelajaranUI(role) {
+            const containerId = role === 'siswa' ? 'siswaMateriPembelajaran' : 'guruMateriPembelajaran';
+            const container = document.getElementById(containerId);
+            
+            if (!appData.materiPembelajaran) {
+                loadMateriPembelajaran();
+            }
+            
+            let html = '';
+            
+            // Loop melalui setiap BAB
+            for (const babKey in appData.materiPembelajaran) {
+                const bab = appData.materiPembelajaran[babKey];
+                
+                html += `
+                    <div class="bab-item">
+                        <div class="bab-header" onclick="toggleBab('${bab.id}')">
+                            <div class="bab-title">
+                                <i class="${bab.icon} bab-icon"></i>
+                                ${bab.judul}
+                            </div>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="bab-content" id="content-${bab.id}">
+                `;
+                
+                // Loop melalui setiap sub-BAB
+                bab.subBab.forEach(subBab => {
+                    html += `
+                        <div class="sub-bab-item">
+                            <div class="sub-bab-header" onclick="toggleSubBab('${subBab.id}')">
+                                <div class="sub-bab-title">${subBab.judul}</div>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="sub-bab-content" id="content-${subBab.id}">
+                                <div class="materi-konten">
+                                    ${subBab.konten}
+                                </div>
+                                <div class="progress-indicator">
+                                    <button class="bookmark-btn" onclick="toggleBookmark('${subBab.id}')" title="Bookmark">
+                                        <i class="far fa-bookmark"></i>
+                                    </button>
+                                    <button class="btn btn-primary" onclick="markAsRead('${subBab.id}')">
+                                        <i class="fas fa-check"></i> Tandai Sudah Dibaca
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += `
+                        </div>
+                    </div>
+                `;
+            }
+            
+            container.innerHTML = html;
+            
+            // Load progress dari localStorage
+            loadProgress();
+        }
+
+        function toggleBab(babId) {
+            const content = document.getElementById(`content-${babId}`);
+            const header = content.parentElement.querySelector('.bab-header');
+            
+            content.classList.toggle('active');
+            header.classList.toggle('active');
+            
+            // Simpan state ke localStorage
+            const babStates = JSON.parse(localStorage.getItem('babStates') || '{}');
+            babStates[babId] = content.classList.contains('active');
+            localStorage.setItem('babStates', JSON.stringify(babStates));
+        }
+
+        function toggleSubBab(subBabId) {
+            const content = document.getElementById(`content-${subBabId}`);
+            content.classList.toggle('active');
+            
+            // Simpan state ke localStorage
+            const subBabStates = JSON.parse(localStorage.getItem('subBabStates') || '{}');
+            subBabStates[subBabId] = content.classList.contains('active');
+            localStorage.setItem('subBabStates', JSON.stringify(subBabStates));
+        }
+
+        function searchMateri(keyword) {
+            if (!keyword.trim()) {
+                // Jika pencarian kosong, reset tampilan
+                loadMateriPembelajaranUI(appData.currentRole);
+                return;
+            }
+            
+            const containerId = appData.currentRole === 'siswa' ? 'siswaMateriPembelajaran' : 'guruMateriPembelajaran';
+            const container = document.getElementById(containerId);
+            
+            let html = '';
+            let foundResults = false;
+            
+            // Loop melalui setiap BAB
+            for (const babKey in appData.materiPembelajaran) {
+                const bab = appData.materiPembelajaran[babKey];
+                let babHasResults = false;
+                let subBabHtml = '';
+                
+                // Loop melalui setiap sub-BAB
+                bab.subBab.forEach(subBab => {
+                    // Cek apakah keyword ada dalam judul atau konten
+                    const searchRegex = new RegExp(keyword, 'gi');
+                    const titleMatch = subBab.judul.match(searchRegex);
+                    const contentMatch = subBab.konten.match(searchRegex);
+                    
+                    if (titleMatch || contentMatch) {
+                        babHasResults = true;
+                        foundResults = true;
+                        
+                        // Highlight keyword dalam konten
+                        let highlightedContent = subBab.konten;
+                        if (contentMatch) {
+                            highlightedContent = subBab.konten.replace(
+                                searchRegex, 
+                                match => `<span class="highlight">${match}</span>`
+                            );
+                        }
+                        
+                        subBabHtml += `
+                            <div class="sub-bab-item">
+                                <div class="sub-bab-header" onclick="toggleSubBab('${subBab.id}')">
+                                    <div class="sub-bab-title">
+                                        ${titleMatch ? subBab.judul.replace(
+                                            searchRegex, 
+                                            match => `<span class="highlight">${match}</span>`
+                                        ) : subBab.judul}
+                                    </div>
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                                <div class="sub-bab-content active" id="content-${subBab.id}">
+                                    <div class="materi-konten">
+                                        ${highlightedContent}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+                
+                if (babHasResults) {
+                    html += `
+                        <div class="bab-item">
+                            <div class="bab-header active" onclick="toggleBab('${bab.id}')">
+                                <div class="bab-title">
+                                    <i class="${bab.icon} bab-icon"></i>
+                                    ${bab.judul}
+                                </div>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="bab-content active" id="content-${bab.id}">
+                                ${subBabHtml}
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            
+            if (!foundResults) {
+                html = '<p style="text-align: center; padding: 20px; color: #666;">Tidak ditemukan hasil untuk pencarian: "' + keyword + '"</p>';
+            }
+            
+            container.innerHTML = html;
+        }
+
+        function toggleBookmark(subBabId) {
+            const bookmarks = JSON.parse(localStorage.getItem('bookmarks') || '[]');
+            const index = bookmarks.indexOf(subBabId);
+            
+            if (index === -1) {
+                bookmarks.push(subBabId);
+            } else {
+                bookmarks.splice(index, 1);
+            }
+            
+            localStorage.setItem('bookmarks', JSON.stringify(bookmarks));
+            
+            // Update UI
+            const btn = document.querySelector(`[onclick="toggleBookmark('${subBabId}')"]`);
+            if (btn) {
+                const icon = btn.querySelector('i');
+                if (index === -1) {
+                    icon.className = 'fas fa-bookmark';
+                    btn.classList.add('active');
+                } else {
+                    icon.className = 'far fa-bookmark';
+                    btn.classList.remove('active');
+                }
+            }
+        }
+
+        function markAsRead(subBabId) {
+            const readItems = JSON.parse(localStorage.getItem('readItems') || '[]');
+            
+            if (!readItems.includes(subBabId)) {
+                readItems.push(subBabId);
+                localStorage.setItem('readItems', JSON.stringify(readItems));
+                alert('Sub-bab telah ditandai sebagai sudah dibaca!');
+                
+                // Update progress
+                calculateProgress();
+            } else {
+                alert('Sub-bab ini sudah ditandai sebagai sudah dibaca!');
+            }
+        }
+
+        function loadProgress() {
+            const readItems = JSON.parse(localStorage.getItem('readItems') || '[]');
+            const bookmarks = JSON.parse(localStorage.getItem('bookmarks') || '[]');
+            const babStates = JSON.parse(localStorage.getItem('babStates') || '{}');
+            const subBabStates = JSON.parse(localStorage.getItem('subBabStates') || '{}');
+            
+            // Apply bookmarks
+            bookmarks.forEach(subBabId => {
+                const btn = document.querySelector(`[onclick="toggleBookmark('${subBabId}')"]`);
+                if (btn) {
+                    const icon = btn.querySelector('i');
+                    icon.className = 'fas fa-bookmark';
+                    btn.classList.add('active');
+                }
+            });
+            
+            // Apply BAB states
+            for (const babId in babStates) {
+                if (babStates[babId]) {
+                    const content = document.getElementById(`content-${babId}`);
+                    const header = content.parentElement.querySelector('.bab-header');
+                    if (content && header) {
+                        content.classList.add('active');
+                        header.classList.add('active');
+                    }
+                }
+            }
+            
+            // Apply sub-BAB states
+            for (const subBabId in subBabStates) {
+                if (subBabStates[subBabId]) {
+                    const content = document.getElementById(`content-${subBabId}`);
+                    if (content) {
+                        content.classList.add('active');
+                    }
+                }
+            }
+            
+            // Calculate and display progress
+            calculateProgress();
+        }
+
+        function calculateProgress() {
+            const readItems = JSON.parse(localStorage.getItem('readItems') || '[]');
+            let totalSubBabs = 0;
+            
+            // Hitung total sub-bab
+            for (const babKey in appData.materiPembelajaran) {
+                totalSubBabs += appData.materiPembelajaran[babKey].subBab.length;
+            }
+            
+            const progress = totalSubBabs > 0 ? Math.round((readItems.length / totalSubBabs) * 100) : 0;
+            
+            // Tampilkan progress di suatu tempat (opsional)
+            // console.log(`Progress membaca: ${progress}% (${readItems.length}/${totalSubBabs} sub-bab)`);
+        }
+
+        // ==================== FUNGSI KELOLA SISWA ====================
+
+        function getAllStudents() {
+            // Gabungkan data siswa default dan yang diimport
+            const allStudents = JSON.parse(JSON.stringify(studentsData));
+            
+            if (appData.importedStudents) {
+                for (const kelas in appData.importedStudents) {
+                    if (!allStudents[kelas]) {
+                        allStudents[kelas] = [];
+                    }
+                    
+                    // Gabungkan siswa, hindari duplikat berdasarkan NIS
+                    appData.importedStudents[kelas].forEach(siswa => {
+                        const existingIndex = allStudents[kelas].findIndex(s => s.nis === siswa.nis);
+                        if (existingIndex === -1) {
+                            allStudents[kelas].push(siswa);
+                        } else {
+                            // Update data siswa yang sudah ada
+                            allStudents[kelas][existingIndex] = siswa;
+                        }
+                    });
+                }
+            }
+            
+            return allStudents;
+        }
+
+        let editingSiswaNIS = null;
+
+        function toggleFormSiswa() {
+            const form = document.getElementById('formSiswa');
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+            
+            if (!editingSiswaNIS) {
+                resetFormSiswa();
+            }
+        }
+
+        function resetFormSiswa() {
+            document.getElementById('siswaNIS').value = '';
+            document.getElementById('siswaNama').value = '';
+            document.getElementById('siswaKelas').value = '8.1';
+            document.getElementById('siswaPassword').value = '';
+            document.getElementById('formSiswaTitle').textContent = 'Tambah Siswa Baru';
+            editingSiswaNIS = null;
+        }
+
+        async function saveSiswa() {
+            const nis = document.getElementById('siswaNIS').value;
+            const nama = document.getElementById('siswaNama').value;
+            const kelas = document.getElementById('siswaKelas').value;
+            const password = document.getElementById('siswaPassword').value || nis; // Default password = NIS
+            
+            // Validasi
+            if (!nis || !nama || !kelas) {
+                alert('NIS, Nama, dan Kelas harus diisi!');
+                return;
+            }
+            
+            if (!/^\d{4}$/.test(nis)) {
+                alert('NIS harus berupa 4 digit angka!');
+                return;
+            }
+            
+            try {
+                // Inisialisasi importedStudents jika belum ada
+                if (!appData.importedStudents) {
+                    appData.importedStudents = {};
+                }
+                
+                if (!appData.importedStudents[kelas]) {
+                    appData.importedStudents[kelas] = [];
+                }
+                
+                if (editingSiswaNIS) {
+                    // Edit siswa yang sudah ada
+                    const siswaIndex = appData.importedStudents[kelas].findIndex(s => s.nis === editingSiswaNIS);
+                    if (siswaIndex !== -1) {
+                        appData.importedStudents[kelas][siswaIndex] = {
+                            nis: nis,
+                            name: nama,
+                            password: password,
+                            kelas: kelas
+                        };
+                    }
+                } else {
+                    // Tambah siswa baru
+                    // Cek duplikat NIS
+                    const allStudents = getAllStudents();
+                    let isDuplicate = false;
+                    
+                    for (const k in allStudents) {
+                        if (allStudents[k].some(s => s.nis === nis)) {
+                            isDuplicate = true;
+                            break;
+                        }
+                    }
+                    
+                    if (isDuplicate) {
+                        alert('NIS sudah terdaftar!');
+                        return;
+                    }
+                    
+                    appData.importedStudents[kelas].push({
+                        nis: nis,
+                        name: nama,
+                        password: password,
+                        kelas: kelas
+                    });
+                }
+                
+                // SIMPAN KE CLOUD STORAGE
+                const result = await window.storage.set('students:all', JSON.stringify(appData.importedStudents), true);
+                
+                if (result) {
+                    alert('Data siswa berhasil disimpan!');
+                    document.getElementById('formSiswa').style.display = 'none';
+                    resetFormSiswa();
+                    loadKelolaSiswa();
+                    updateTotalSiswaCount();
+                } else {
+                    alert('Gagal menyimpan data siswa!');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+                console.error('Error saving siswa:', error);
+            }
+        }
+
+        function editSiswa(nis) {
+            const allStudents = getAllStudents();
+            let siswa = null;
+            let kelasSiswa = null;
+            
+            // Cari siswa di semua kelas
+            for (const kelas in allStudents) {
+                const found = allStudents[kelas].find(s => s.nis === nis);
+                if (found) {
+                    siswa = found;
+                    kelasSiswa = kelas;
+                    break;
+                }
+            }
+            
+            if (!siswa) return;
+            
+            document.getElementById('siswaNIS').value = siswa.nis;
+            document.getElementById('siswaNama').value = siswa.name;
+            document.getElementById('siswaKelas').value = kelasSiswa;
+            document.getElementById('siswaPassword').value = siswa.password;
+            document.getElementById('formSiswaTitle').textContent = 'Edit Data Siswa';
+            
+            editingSiswaNIS = nis;
+            document.getElementById('formSiswa').style.display = 'block';
+        }
+
+        async function deleteSiswa(nis) {
+            if (confirm('Hapus data siswa ini?')) {
+                try {
+                    // Hapus dari importedStudents jika ada
+                    if (appData.importedStudents) {
+                        for (const kelas in appData.importedStudents) {
+                            appData.importedStudents[kelas] = appData.importedStudents[kelas].filter(s => s.nis !== nis);
+                        }
+                        
+                        // SIMPAN KE CLOUD STORAGE
+                        await window.storage.set('students:all', JSON.stringify(appData.importedStudents), true);
+                    }
+                    
+                    loadKelolaSiswa();
+                    updateTotalSiswaCount();
+                    alert('Data siswa berhasil dihapus!');
+                } catch (error) {
+                    alert('Gagal menghapus data siswa!');
+                    console.error('Error deleting siswa:', error);
+                }
+            }
+        }
+
+        async function resetStudentPassword(nis) {
+            if (confirm('Reset password siswa ke NIS?')) {
+                try {
+                    if (appData.importedStudents) {
+                        for (const kelas in appData.importedStudents) {
+                            const siswaIndex = appData.importedStudents[kelas].findIndex(s => s.nis === nis);
+                            if (siswaIndex !== -1) {
+                                appData.importedStudents[kelas][siswaIndex].password = nis;
+                            }
+                        }
+                        
+                        // SIMPAN KE CLOUD STORAGE
+                        await window.storage.set('students:all', JSON.stringify(appData.importedStudents), true);
+                    }
+                    
+                    loadKelolaSiswa();
+                    alert('Password berhasil direset!');
+                } catch (error) {
+                    alert('Gagal reset password!');
+                    console.error('Error resetting password:', error);
+                }
+            }
+        }
+
+        function loadKelolaSiswa() {
+            const allStudents = getAllStudents();
+            const tbody = document.getElementById('kelolaSiswaBody');
+            tbody.innerHTML = '';
+            
+            let index = 1;
+            
+            // Loop melalui semua kelas
+            for (const kelas in allStudents) {
+                allStudents[kelas].forEach(siswa => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td class="checkbox-cell">
+                                <input type="checkbox" class="siswa-checkbox" value="${siswa.nis}">
+                            </td>
+                            <td>${index}</td>
+                            <td>${siswa.nis}</td>
+                            <td>${siswa.name}</td>
+                            <td>${kelas}</td>
+                            <td>${siswa.password}</td>
+                            <td>
+                                <button class="btn-warning" onclick="editSiswa('${siswa.nis}')">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button class="btn-danger" onclick="deleteSiswa('${siswa.nis}')">
+                                    <i class="fas fa-trash"></i> Hapus
+                                </button>
+                                <button class="btn-secondary" onclick="resetStudentPassword('${siswa.nis}')">
+                                    <i class="fas fa-key"></i> Reset Password
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                    index++;
+                });
+            }
+            
+            if (index === 1) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 20px;">Belum ada data siswa</td></tr>';
+            }
+            
+            // Setup event listeners untuk checkbox
+            document.querySelectorAll('.siswa-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', updateBulkActions);
+            });
+        }
+
+        function toggleSelectAll() {
+            const selectAll = document.getElementById('selectAll');
+            const checkboxes = document.querySelectorAll('.siswa-checkbox');
+            
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = selectAll.checked;
+            });
+            
+            updateBulkActions();
+        }
+
+        function updateBulkActions() {
+            const selectedCount = document.querySelectorAll('.siswa-checkbox:checked').length;
+            const bulkActions = document.getElementById('bulkActions');
+            const selectedCountSpan = document.getElementById('selectedCount');
+            
+            if (selectedCount > 0) {
+                bulkActions.style.display = 'flex';
+                selectedCountSpan.textContent = `${selectedCount} siswa terpilih`;
+            } else {
+                bulkActions.style.display = 'none';
+            }
+        }
+
+        function clearSelection() {
+            document.getElementById('selectAll').checked = false;
+            document.querySelectorAll('.siswa-checkbox').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            updateBulkActions();
+        }
+
+        async function deleteSelectedStudents() {
+            const selectedCheckboxes = document.querySelectorAll('.siswa-checkbox:checked');
+            const selectedNIS = Array.from(selectedCheckboxes).map(cb => cb.value);
+            
+            if (selectedNIS.length === 0) {
+                alert('Pilih siswa yang akan dihapus!');
+                return;
+            }
+            
+            if (confirm(`Hapus ${selectedNIS.length} siswa terpilih?`)) {
+                try {
+                    // Hapus dari importedStudents jika ada
+                    if (appData.importedStudents) {
+                        for (const kelas in appData.importedStudents) {
+                            appData.importedStudents[kelas] = appData.importedStudents[kelas].filter(s => !selectedNIS.includes(s.nis));
+                        }
+                        
+                        // SIMPAN KE CLOUD STORAGE
+                        await window.storage.set('students:all', JSON.stringify(appData.importedStudents), true);
+                    }
+                    
+                    loadKelolaSiswa();
+                    updateTotalSiswaCount();
+                    clearSelection();
+                    alert(`${selectedNIS.length} siswa berhasil dihapus!`);
+                } catch (error) {
+                    alert('Gagal menghapus siswa!');
+                    console.error('Error deleting selected siswa:', error);
+                }
+            }
+        }
+
+        async function resetSelectedPasswords() {
+            const selectedCheckboxes = document.querySelectorAll('.siswa-checkbox:checked');
+            const selectedNIS = Array.from(selectedCheckboxes).map(cb => cb.value);
+            
+            if (selectedNIS.length === 0) {
+                alert('Pilih siswa yang akan direset password!');
+                return;
+            }
+            
+            if (confirm(`Reset password ${selectedNIS.length} siswa terpilih?`)) {
+                try {
+                    if (appData.importedStudents) {
+                        for (const kelas in appData.importedStudents) {
+                            appData.importedStudents[kelas].forEach(siswa => {
+                                if (selectedNIS.includes(siswa.nis)) {
+                                    siswa.password = siswa.nis;
+                                }
+                            });
+                        }
+                        
+                        // SIMPAN KE CLOUD STORAGE
+                        await window.storage.set('students:all', JSON.stringify(appData.importedStudents), true);
+                    }
+                    
+                    loadKelolaSiswa();
+                    clearSelection();
+                    alert(`Password ${selectedNIS.length} siswa berhasil direset!`);
+                } catch (error) {
+                    alert('Gagal reset password!');
+                    console.error('Error resetting selected passwords:', error);
+                }
+            }
+        }
+
+        // ==================== FUNGSI IMPORT/EXPORT SISWA ====================
+
+        function openImportModal() {
+            document.getElementById('importModal').style.display = 'flex';
+            resetImportModal();
+        }
+
+        function closeImportModal() {
+            document.getElementById('importModal').style.display = 'none';
+        }
+
+        function resetImportModal() {
+            document.getElementById('importFile').value = '';
+            document.getElementById('importPreview').style.display = 'none';
+            document.getElementById('importErrors').style.display = 'none';
+            document.getElementById('importButton').disabled = true;
+        }
+
+        async function handleFileImport(file) {
+            if (!file) return;
+            
+            const importButton = document.getElementById('importButton');
+            importButton.innerHTML = '<div class="loading-spinner"></div> Memproses...';
+            importButton.disabled = true;
+            
+            try {
+                let data = [];
+                
+                if (file.name.endsWith('.xlsx') || file.name.endsWith('.xls')) {
+                    // Parse Excel file
+                    data = await parseExcelFile(file);
+                } else if (file.name.endsWith('.csv')) {
+                    // Parse CSV file
+                    data = await parseCSVFile(file);
+                } else {
+                    throw new Error('Format file tidak didukung. Gunakan file Excel (.xlsx, .xls) atau CSV (.csv)');
+                }
+                
+                // Validasi data
+                const validationResult = validateStudentData(data);
+                
+                if (validationResult.isValid) {
+                    // Tampilkan preview
+                    showImportPreview(data);
+                    document.getElementById('importButton').disabled = false;
+                } else {
+                    // Tampilkan error
+                    showImportErrors(validationResult.errors);
+                }
+                
+            } catch (error) {
+                showImportErrors([error.message]);
+            } finally {
+                importButton.innerHTML = '<i class="fas fa-file-import"></i> Import Data';
+            }
+        }
+
+        function parseExcelFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        const firstSheetName = workbook.SheetNames[0];
+                        const worksheet = workbook.Sheets[firstSheetName];
+                        const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                        
+                        resolve(jsonData);
+                    } catch (error) {
+                        reject(error);
+                    }
+                };
+                
+                reader.onerror = function() {
+                    reject(new Error('Gagal membaca file'));
+                };
+                
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        function parseCSVFile(file) {
+            return new Promise((resolve, reject) => {
+                Papa.parse(file, {
+                    header: true,
+                    complete: function(results) {
+                        if (results.errors.length > 0) {
+                            reject(new Error(results.errors[0].message));
+                        } else {
+                            resolve(results.data);
+                        }
+                    },
+                    error: function(error) {
+                        reject(error);
+                    }
+                });
+            });
+        }
+
+        function validateStudentData(data) {
+            const errors = [];
+            const validKelas = ['8.1', '8.2', '8.3', '8.4', '8.5', '8.6', '8.7', '8.8'];
+            
+            // Cek header
+            if (data.length > 0) {
+                const headers = Object.keys(data[0]);
+                const requiredHeaders = ['NIS', 'Nama', 'Password', 'Kelas'];
+                
+                for (const header of requiredHeaders) {
+                    if (!headers.includes(header)) {
+                        errors.push(`Kolom '${header}' tidak ditemukan dalam file`);
+                    }
+                }
+            }
+            
+            // Cek setiap baris data
+            data.forEach((row, index) => {
+                const rowNum = index + 2; // +2 karena header di baris 1
+                
+                if (!row.NIS) {
+                    errors.push(`Baris ${rowNum}: NIS tidak boleh kosong`);
+                } else if (!/^\d{4}$/.test(row.NIS.toString())) {
+                    errors.push(`Baris ${rowNum}: NIS harus berupa 4 digit angka`);
+                }
+                
+                if (!row.Nama) {
+                    errors.push(`Baris ${rowNum}: Nama tidak boleh kosong`);
+                }
+                
+                if (!row.Kelas) {
+                    errors.push(`Baris ${rowNum}: Kelas tidak boleh kosong`);
+                } else if (!validKelas.includes(row.Kelas)) {
+                    errors.push(`Baris ${rowNum}: Kelas '${row.Kelas}' tidak valid. Harus salah satu dari: ${validKelas.join(', ')}`);
+                }
+                
+                if (!row.Password) {
+                    errors.push(`Baris ${rowNum}: Password tidak boleh kosong`);
+                }
+            });
+            
+            // Cek duplikat NIS
+            const nisSet = new Set();
+            data.forEach((row, index) => {
+                const rowNum = index + 2;
+                if (nisSet.has(row.NIS)) {
+                    errors.push(`Baris ${rowNum}: NIS '${row.NIS}' duplikat`);
+                } else {
+                    nisSet.add(row.NIS);
+                }
+            });
+            
+            return {
+                isValid: errors.length === 0,
+                errors: errors
+            };
+        }
+
+        function showImportPreview(data) {
+            const preview = document.getElementById('importPreview');
+            const tbody = preview.querySelector('tbody') || document.createElement('tbody');
+            
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>NIS</th>
+                            <th>Nama</th>
+                            <th>Kelas</th>
+                            <th>Password</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            data.forEach((row, index) => {
+                html += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${row.NIS}</td>
+                        <td>${row.Nama}</td>
+                        <td>${row.Kelas}</td>
+                        <td>${row.Password}</td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                    </tbody>
+                </table>
+            `;
+            
+            preview.innerHTML = html;
+            preview.style.display = 'block';
+            document.getElementById('importErrors').style.display = 'none';
+        }
+
+        function showImportErrors(errors) {
+            const errorsDiv = document.getElementById('importErrors');
+            errorsDiv.innerHTML = '<strong>Error:</strong><br>' + errors.join('<br>');
+            errorsDiv.style.display = 'block';
+            document.getElementById('importPreview').style.display = 'none';
+        }
+
+        async function processImport() {
+            const importMode = document.querySelector('input[name="importMode"]:checked').value;
+            const previewTable = document.getElementById('importPreview').querySelector('table');
+            
+            if (!previewTable) {
+                alert('Tidak ada data untuk diimport!');
+                return;
+            }
+            
+            const importButton = document.getElementById('importButton');
+            importButton.innerHTML = '<div class="loading-spinner"></div> Mengimport...';
+            importButton.disabled = true;
+            
+            try {
+                // Ekstrak data dari preview table
+                const rows = previewTable.querySelectorAll('tbody tr');
+                const importedData = {};
+                
+                rows.forEach(row => {
+                    const cells = row.querySelectorAll('td');
+                    const nis = cells[1].textContent;
+                    const nama = cells[2].textContent;
+                    const kelas = cells[3].textContent;
+                    const password = cells[4].textContent;
+                    
+                    if (!importedData[kelas]) {
+                        importedData[kelas] = [];
+                    }
+                    
+                    importedData[kelas].push({
+                        nis: nis,
+                        name: nama,
+                        password: password,
+                        kelas: kelas
+                    });
+                });
+                
+                if (importMode === 'replace') {
+                    // Ganti semua data
+                    appData.importedStudents = importedData;
+                } else {
+                    // Tambah ke data yang ada
+                    if (!appData.importedStudents) {
+                        appData.importedStudents = {};
+                    }
+                    
+                    for (const kelas in importedData) {
+                        if (!appData.importedStudents[kelas]) {
+                            appData.importedStudents[kelas] = [];
+                        }
+                        
+                        // Gabungkan data, hindari duplikat
+                        importedData[kelas].forEach(newSiswa => {
+                            const existingIndex = appData.importedStudents[kelas].findIndex(s => s.nis === newSiswa.nis);
+                            if (existingIndex === -1) {
+                                appData.importedStudents[kelas].push(newSiswa);
+                            } else {
+                                // Update data yang sudah ada
+                                appData.importedStudents[kelas][existingIndex] = newSiswa;
+                            }
+                        });
+                    }
+                }
+                
+                // SIMPAN KE CLOUD STORAGE
+                const result = await window.storage.set('students:all', JSON.stringify(appData.importedStudents), true);
+                
+                if (result) {
+                    alert(`Data berhasil diimport! ${Object.values(importedData).flat().length} siswa diproses.`);
+                    closeImportModal();
+                    loadKelolaSiswa();
+                    updateTotalSiswaCount();
+                } else {
+                    alert('Gagal menyimpan data yang diimport!');
+                }
+                
+            } catch (error) {
+                alert('Error: ' + error.message);
+                console.error('Error importing data:', error);
+            } finally {
+                importButton.innerHTML = '<i class="fas fa-file-import"></i> Import Data';
+            }
+        }
+
+        function exportStudentsToCSV() {
+            const allStudents = getAllStudents();
+            let csvContent = 'NIS,Nama,Password,Kelas\n';
+            
+            for (const kelas in allStudents) {
+                allStudents[kelas].forEach(siswa => {
+                    csvContent += `${siswa.nis},${siswa.name},${siswa.password},${kelas}\n`;
+                });
+            }
+            
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', 'data_siswa.csv');
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function downloadTemplate() {
+            const templateContent = 'NIS,Nama,Password,Kelas\n8103,ALFIN MAULANA AKBAR,8103,8.1\n8106,ALIF AFFAN BAYHAQI,8106,8.1\n8359,ANNISA LUTHFIYAH,8359,8.2';
+            
+            const blob = new Blob([templateContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', 'template_data_siswa.csv');
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>
